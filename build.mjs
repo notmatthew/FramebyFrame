@@ -19,6 +19,7 @@ const BIZ = {
   linkedin: 'https://www.linkedin.com/in/matthew-gonzalez1',
   instagram: 'https://www.instagram.com/framebyframeav/',
   youtube: 'https://www.youtube.com/@framebyframeav',
+  ytVideo: 'vCC97FdDAJE',
   tagline: 'Complex video. Calm execution.',
 };
 
@@ -63,9 +64,14 @@ const video = (file, poster, alt, label, caption, cls = '') => {
   const cap = `<figcaption><span>${label}</span><strong>${caption}</strong></figcaption>`;
   if (has(file)) return `<figure class="fig ${cls}"><video src="${A('images/' + file)}" ${has(poster) ? `poster="${A('images/' + poster)}"` : ''} controls muted playsinline preload="metadata" aria-label="${esc(alt)}"></video>${cap}</figure>`;
   const sw = PREVIEW ? `<em class="swap">Add the clip to play it: images/${file}</em>` : '';
-  if (poster && has(poster)) return `<figure class="fig ${cls}"><img src="${A('images/' + poster)}" alt="${esc(alt)}" loading="lazy">${`<figcaption><span>${label}</span><strong>${caption}</strong>${sw}</figcaption>`}</figure>`;
+  if (poster && has(poster)) return `<figure class="fig ${cls}"><img src="${A('images/' + poster)}" alt="${esc(alt)}" loading="lazy">${`<figcaption><span>${label}</span><strong>${caption}</strong><a class="yt-link" href="${BIZ.youtube}" target="_blank" rel="noopener">${ytIcon}Watch more on YouTube</a>${sw}</figcaption>`}</figure>`;
   return `<figure class="fig ${cls}"><div class="ph" role="img" aria-label="${esc('Illustration: ' + alt)}">${illus(file, label, cls.includes('wide'), nextFig()) || camIcon}</div><figcaption><span>${label}</span><strong>${caption}</strong>${sw}</figcaption></figure>`;
 };
+
+const ytEmbed = (id, title, label, caption) => `<figure class="fig wide yt"><div class="yt-frame" data-yt="${id}" data-title="${esc(title)}">
+<button class="yt-play" type="button" aria-label="${esc('Play video: ' + title)}"><span class="yt-kicker">Frame Show School</span><span class="yt-title">${title}</span><span class="yt-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span><span class="yt-meta">Plays from YouTube</span></button>
+<noscript><a class="yt-play" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="yt-title">${title}</span><span class="yt-meta">Watch on YouTube</span></a></noscript></div>
+<figcaption><span>${label}</span><strong>${caption}</strong><a class="yt-link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a></figcaption></figure>`;
 
 const igIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
 const ytIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`;
@@ -324,7 +330,7 @@ pages.work = () => ({
 <section class="showcase work-hero"><div class="wrap show-head">
 <div><p class="kicker" style="color:var(--blue2)">Field work</p><h1>In the room<br>when it counts.</h1></div>
 <div><p class="lede">A look at the rooms, walls, and control positions behind the shows. LED engineering, media servers, broadcast and IMAG, and show-day crew.</p>${socials('dark')}</div></div>
-<div class="wrap"><div class="reel">${video('field-reel.mp4', 'field-reel-poster.jpg', 'Selected LED, playback, and show-control field reel', 'Field reel', 'LED systems, playback, and show-site operation', 'wide')}</div></div>
+<div class="wrap"><div class="reel">${ytEmbed(BIZ.ytVideo, 'NovaLCT for Beginners: Map Your First LED Wall', 'Watch', 'Tracing data, fixing a reversed row, and sizing the pixel canvas on a 3 × 2 wall')}</div></div>
 ${gallery(WORK, 'full')}
 <div class="wrap"><p class="note" style="color:#8c8a84">Photos show assigned technical roles within larger client and vendor production teams. Client names are left out on purpose. Tap any photo to see it larger.</p></div>
 </section>

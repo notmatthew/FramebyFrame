@@ -104,3 +104,18 @@
   const y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 }
+
+// YouTube: load the player only when someone presses play (youtube-nocookie)
+document.querySelectorAll('[data-yt]').forEach((box) => {
+  const btn = box.querySelector('button.yt-play');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(box.dataset.yt) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    f.title = box.dataset.title || 'YouTube video';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(f);
+  });
+});
