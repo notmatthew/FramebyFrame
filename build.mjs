@@ -18,6 +18,7 @@ const BIZ = {
   email: 'hello@framebyframeav.com',
   linkedin: 'https://www.linkedin.com/in/matthew-gonzalez1',
   instagram: 'https://www.instagram.com/framebyframeav/',
+  youtube: 'https://www.youtube.com/@framebyframeav',
   tagline: 'Complex video. Calm execution.',
 };
 
@@ -61,8 +62,32 @@ const photo = (file, alt, label, caption, cls = '') => {
 const video = (file, poster, alt, label, caption, cls = '') => {
   const cap = `<figcaption><span>${label}</span><strong>${caption}</strong></figcaption>`;
   if (has(file)) return `<figure class="fig ${cls}"><video src="${A('images/' + file)}" ${has(poster) ? `poster="${A('images/' + poster)}"` : ''} controls muted playsinline preload="metadata" aria-label="${esc(alt)}"></video>${cap}</figure>`;
-  return `<figure class="fig ${cls}"><div class="ph" role="img" aria-label="${esc('Illustration: ' + alt)}">${illus(file, label, cls.includes('wide'), nextFig()) || camIcon}</div><figcaption><span>${label}</span><strong>${caption}</strong>${PREVIEW ? `<em class="swap">Swap in a video: images/${file}</em>` : ''}</figcaption></figure>`;
+  const sw = PREVIEW ? `<em class="swap">Add the clip to play it: images/${file}</em>` : '';
+  if (poster && has(poster)) return `<figure class="fig ${cls}"><img src="${A('images/' + poster)}" alt="${esc(alt)}" loading="lazy">${`<figcaption><span>${label}</span><strong>${caption}</strong>${sw}</figcaption>`}</figure>`;
+  return `<figure class="fig ${cls}"><div class="ph" role="img" aria-label="${esc('Illustration: ' + alt)}">${illus(file, label, cls.includes('wide'), nextFig()) || camIcon}</div><figcaption><span>${label}</span><strong>${caption}</strong>${sw}</figcaption></figure>`;
 };
+
+const igIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
+const ytIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`;
+const sgIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" fill="currentColor"/></svg>`;
+const socials = (cls = '') => `<div class="socials ${cls}"><a class="soc" href="${BIZ.instagram}" target="_blank" rel="noopener">${igIcon}<span><small>Instagram</small>@framebyframeav</span></a><a class="soc" href="${BIZ.youtube}" target="_blank" rel="noopener">${ytIcon}<span><small>YouTube</small>@framebyframeav</span></a></div>`;
+
+// Real field photos, used in the galleries. shape: tall | wide | sq
+const WORK = [
+  ['show-control.jpg', 'Matthew Gonzalez at the show-control position during a large outdoor live event', 'Show control', 'Technical operation in live environments', 'tall'],
+  ['led-ceiling.jpg', 'Immersive LED ceiling above a live audience', 'Immersive LED', 'Ceiling environment', 'tall'],
+  ['wall-build.jpg', 'Side view of an LED wall in an ornate ballroom, with rows lighting up and cabinet labels visible as the wall is mapped', 'LED wall build', 'Rows lighting up as they map', 'wide'],
+  ['touring-led.jpg', 'Large-format LED columns operating in an outdoor live-event environment', 'Touring video', 'Large-format LED under live show conditions', 'tall'],
+  ['imag.jpg', 'Corporate event stage with large IMAG display and broadcast cameras', 'Broadcast + IMAG', 'Camera support and live image magnification', 'tall'],
+  ['resolume.jpg', 'Resolume media-server interface at a live show-control position', 'Media server', 'Resolume programming and cue preparation', 'tall'],
+  ['cabinet-map.jpg', 'LED wall cabinets each labelled with sending card, port, and cabinet number during a mapping test', 'Cabinet map', 'Every cabinet addressed and verified', 'wide'],
+  ['multi-panel.jpg', 'Live performance beneath a multi-panel LED ceiling', 'Live visuals', 'Multi-panel playback', 'tall'],
+  ['show-systems.jpg', 'Video control position facing a live event stage and display system', 'Video control', 'Playback, monitoring, and live display', 'tall'],
+  ['ballroom-test.jpg', 'Ballroom video system showing color bars during pre-show testing', 'System prep', 'Ballroom testing before doors', 'tall'],
+  ['led-mapping.jpg', 'LED processor mapping interface during system configuration', 'LED engineering', 'Panel mapping and processor configuration', 'tall'],
+  ['system-prep.jpg', 'LED display environment during pre-show system preparation', 'System prep', 'Display configuration before doors', 'tall'],
+];
+const gallery = (items, cls = '') => `<div class="mosaic ${cls}">${items.filter(([f]) => has(f)).map(([f, alt, label, cap, shape]) => `<a class="shot ${shape}" href="${A('images/' + f)}" data-lb data-cap="${esc(label + ' / ' + cap)}"><img src="${A('images/' + f)}" alt="${esc(alt)}" loading="lazy"><span class="tcap"><b>${label}</b><em>${cap}</em></span></a>`).join('')}</div>`;
 
 const signalPlan = `<svg class="schem" viewBox="0 0 560 520" role="img" aria-label="Signal plan drawing: four inputs feed a primary processor that drives an LED canvas and four outputs, with a redundant backup path">
 <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="rgba(21,87,217,.16)" stroke-width="1"/></pattern><pattern id="d" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.1" fill="rgba(21,87,217,.45)"/></pattern></defs>
@@ -134,7 +159,7 @@ const NAV = [
   ['Production', 'production', ''],
   ['Permanent LED', 'permanent-led', ''],
   ['Graduations', 'graduations', ''],
-  ['Work', 'about', 'field-work'],
+  ['Work', 'work', ''],
   ['Contact', 'contact', ''],
 ];
 
@@ -148,7 +173,7 @@ const layout = ({ slug, title, desc, body, current, ldjson = '' }) => {
 <title>${esc(title)}</title>
 ${PREVIEW ? `<meta name="claude:search" content="Preview of the rebuilt Frame by Frame Productions website, an LED and video production support business in Los Angeles. Pages cover crew, rentals, full production, permanent LED, graduations, field work and a contact form. Cream background, royal blue and black, bold headlines and signal-flow drawings.">` : ''}
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${canonical}">
+${slug === "404" ? "<meta name=\"robots\" content=\"noindex\">" : `<link rel="canonical" href="${canonical}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BIZ.name}">
 <meta property="og:title" content="${esc(title)}">
@@ -178,8 +203,8 @@ ${body}
 <p class="tag">Complex video.<br><em>Calm execution.</em></p>
 <div class="foot-grid">
 <div>${logo(L(''))}<p style="margin-top:20px">${BIZ.owner} · Los Angeles, California · Available for travel</p></div>
-<div><span class="mono">Reach us</span><ul><li><a href="mailto:${BIZ.email}">${BIZ.email}</a></li><li><a href="${BIZ.instagram}" rel="noopener">Instagram</a></li><li><a href="${BIZ.linkedin}" rel="noopener">LinkedIn</a></li></ul></div>
-<div><span class="mono">Pages</span><ul>${NAV.filter(([t]) => t !== 'Work').map(([t, s]) => `<li><a href="${L(s)}">${t}</a></li>`).join('')}<li><a href="${L('projects/led-wall-commissioning')}">LED wall project</a></li></ul></div>
+<div><span class="mono">Reach us</span><ul><li><a href="mailto:${BIZ.email}">${BIZ.email}</a></li><li><a href="${BIZ.instagram}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${BIZ.youtube}" target="_blank" rel="noopener">YouTube</a></li><li><a href="${L('rental', 'sharegrid')}">Book on ShareGrid</a></li><li><a href="${BIZ.linkedin}" target="_blank" rel="noopener">LinkedIn</a></li></ul></div>
+<div><span class="mono">Pages</span><ul>${NAV.map(([t, s]) => `<li><a href="${L(s)}">${t}</a></li>`).join('')}<li><a href="${L('projects/led-wall-commissioning')}">LED wall project</a></li></ul></div>
 </div>
 <div class="base"><span>© <span id="year">2026</span> ${BIZ.name}</span><a href="#content">Back to top ↑</a></div>
 </div></footer>
@@ -193,7 +218,7 @@ const LD = `<script type="application/ld+json">${JSON.stringify({
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: BIZ.name, url: SITE + '/', email: BIZ.email,
   slogan: BIZ.tagline, founder: { '@type': 'Person', name: BIZ.owner },
   address: { '@type': 'PostalAddress', addressLocality: 'Los Angeles', addressRegion: 'CA', addressCountry: 'US' },
-  areaServed: ['Los Angeles', 'Orange County', 'Inland Empire'], sameAs: [BIZ.instagram, BIZ.linkedin],
+  areaServed: ['Los Angeles', 'Orange County', 'Inland Empire'], sameAs: [BIZ.instagram, BIZ.youtube, BIZ.linkedin],
 })}</script>`;
 
 // ---------- pages ----------
@@ -229,6 +254,13 @@ pages.index = () => ({
 <div class="steps" style="border-color:rgba(124,154,214,.35)">
 ${[['Choose your route', 'Tell us whether you need crew, rental gear, or a complete package.'], ['Share the real scope', 'Dates, venue, schedule, equipment, deliverables, and budget range.'], ['Get a matched answer', 'We confirm fit, line up the right people and partners, and send clear next steps.']].map(([h, p], i) => `<div class="step"><span class="n">0${i + 1}</span><div><strong>${h}</strong><em>${p}</em></div><span class="a" aria-hidden="true">→</span></div>`).join('')}
 </div></div></div></section>
+
+<section class="showcase" id="work" aria-label="Field work">
+<div class="wrap show-head"><div><p class="kicker" style="color:var(--blue2)">Field work / In the room</p><h2>Shows we’ve<br>kept on screen.</h2></div>
+<div><p class="lede">LED mapping, media servers, IMAG, and show control at concerts, ballrooms, and festivals. Real crews, real rooms, real deadlines.</p>
+<div class="btns">${btn(L('work'), 'See all the work', true)}</div>${socials('dark')}</div></div>
+${gallery([WORK[0], WORK[1], WORK[2], WORK[3], WORK[4], WORK[5], WORK[6], WORK[7]], 'home')}
+</section>
 
 <section class="sec" id="services">${plus}<div class="wrap">${secLabel('03', 'Services')}
 <div class="two" style="margin-bottom:44px"><h2>Pick the route that fits how you book.</h2><p class="lede" style="margin-top:0">Need one operator, a full crew, gear for the room, or a single point of contact for the whole video package? The work scales to what the job actually needs.</p></div>
@@ -274,23 +306,37 @@ pages.about = () => ({
 </div></section>
 
 <section class="sec" id="field-work">${plus}<div class="wrap">${secLabel('03', 'Work')}
-<div class="two" style="margin-bottom:36px"><div><p class="kicker plain">Field work</p><h2>Experience you can see.</h2></div><p class="lede" style="margin-top:0">Selected LED mapping, media-server operation, show control, and large-format video environments.</p></div>
-<div class="tags" style="margin:0 0 28px">${['LED engineering', 'Media server', 'Broadcast + IMAG', 'Show control'].map((t) => `<span>${t}</span>`).join('')}</div>
-<div class="figs three">
-${video('field-reel.mp4', 'field-reel-poster.jpg', 'Selected LED, playback, and show-control field reel', 'Field reel', 'LED systems, playback, and show-site operation', 'wide')}
-${photo('led-mapping.jpg', 'LED processor mapping interface during system configuration', 'LED engineering', 'Panel mapping and processor configuration')}
-${photo('show-systems.jpg', 'Video control position facing a live event stage and display system', 'Video control', 'Playback, monitoring, and live display operation')}
-${photo('touring-led.jpg', 'Large-format LED columns operating in an outdoor live-event environment', 'Touring video', 'Large-format LED under live show conditions')}
-${photo('resolume.jpg', 'Resolume media-server interface at a live show-control position', 'Media server', 'Resolume programming, playback, and cue preparation')}
-${photo('imag.jpg', 'Corporate event stage with large IMAG display and broadcast cameras', 'Broadcast + IMAG', 'Camera support and live image magnification')}
-${photo('system-prep.jpg', 'LED display environment during pre-show system preparation', 'System prep', 'Display configuration before doors')}
-${photo('show-control.jpg', 'Frame by Frame operator at show control during a large live event', 'Show control', 'Technical operation in live environments')}
-${photo('led-ceiling.jpg', 'Immersive LED ceiling above a live audience', 'Immersive LED', 'Ceiling environment')}
-${photo('multi-panel.jpg', 'Live performance beneath a multi-panel LED ceiling', 'Live visuals', 'Multi-panel playback')}
-</div>
+<div class="two" style="margin-bottom:36px"><div><p class="kicker plain">Field work</p><h2>Experience you can see.</h2></div><div><p class="lede" style="margin-top:0">Selected LED mapping, media-server operation, show control, and large-format video environments.</p><div class="btns">${btn(L('work'), 'See all the work', true)}</div></div></div>
+${gallery([WORK[3], WORK[2], WORK[8], WORK[9], WORK[10]], 'light')}
 <p class="note">Project photos show assigned technical roles within larger client and vendor production teams. Client names are left out on purpose.</p>
 <aside class="two panel" style="margin-top:36px;align-items:center"><div><span class="mono">Latest project</span><h3 style="font-size:clamp(28px,3vw,40px)">Mapped. Verified. Live.</h3><p style="margin-top:12px;color:var(--ink2)">The commissioning workflow on a NovaLCT wall build: receiving cards, port routing, the cabinet map, then content.</p>${btn(L('projects/led-wall-commissioning'), 'View the project')}</div>
-${photo('wall-build.jpg', 'Side view of an LED wall in an ornate ballroom, with rows lighting up and cabinet labels visible as the wall is mapped', '', '')}</aside>
+${photo('cabinet-map.jpg', 'LED wall cabinets each labelled with sending card, port, and cabinet number during a mapping test', 'Cabinet map', 'Card · port · cabinet')}</aside>
+</div></section>
+${ctaBlock('Next show', 'Bring us the scope. We’ll help find the path.', btn(L('contact', 'inquiry'), 'Start an inquiry', true))}
+`,
+});
+
+pages.work = () => ({
+  title: 'Field Work | Frame by Frame Productions',
+  desc: 'Selected field work from Frame by Frame Productions: LED wall builds and mapping, media-server playback, IMAG, and show control at concerts, ballrooms, and festivals.',
+  current: 'Work',
+  body: `
+<section class="showcase work-hero"><div class="wrap show-head">
+<div><p class="kicker" style="color:var(--blue2)">Field work</p><h1>In the room<br>when it counts.</h1></div>
+<div><p class="lede">A look at the rooms, walls, and control positions behind the shows. LED engineering, media servers, broadcast and IMAG, and show-day crew.</p>${socials('dark')}</div></div>
+<div class="wrap"><div class="reel">${video('field-reel.mp4', 'field-reel-poster.jpg', 'Selected LED, playback, and show-control field reel', 'Field reel', 'LED systems, playback, and show-site operation', 'wide')}</div></div>
+${gallery(WORK, 'full')}
+<div class="wrap"><p class="note" style="color:#8c8a84">Photos show assigned technical roles within larger client and vendor production teams. Client names are left out on purpose. Tap any photo to see it larger.</p></div>
+</section>
+
+<section class="sec grid-bg">${plus}<div class="wrap two" style="align-items:center">
+<div><p class="kicker">Case study</p><h2>LED wall commissioning.</h2><p class="lede">Receiving cards, port routing, a cabinet map, then content. How a ballroom wall goes from dark to show-ready.</p><div class="btns">${btn(L('projects/led-wall-commissioning'), 'View the project', true)}</div></div>
+${photo('wall-build.jpg', 'Side view of an LED wall in an ornate ballroom, with rows lighting up and cabinet labels visible as the wall is mapped', 'Wall build', 'Rows lighting up as they map')}
+</div></section>
+
+<section class="sec follow"><div class="wrap two" style="align-items:center">
+<div><p class="kicker plain">Follow the work</p><h2>More from the field, every week.</h2><p class="lede">Behind-the-scenes clips, wall builds, and show-day moments on Instagram and YouTube.</p></div>
+${socials('big')}
 </div></section>
 ${ctaBlock('Next show', 'Bring us the scope. We’ll help find the path.', btn(L('contact', 'inquiry'), 'Start an inquiry', true))}
 `,
@@ -345,7 +391,7 @@ const rentalItem = (it) => {
   return `<article class="item">${media}<div class="body"><p class="spec">${it.spec}</p><h4>${it.name}</h4><p>${it.p}</p>
 <div class="inc"><span class="mono">What’s included</span><ul>${it.inc.map((x) => `<li>${x}</li>`).join('')}</ul></div>
 <div class="price"><div><strong>${it.price}</strong>${it.per ? `<span style="font-weight:600"> ${it.per}</span>` : ''}<small>${it.note}</small></div>
-<div class="acts">${btn(contact(SERVICE.rental, 'Rent: ' + it.name), 'Rent', true)}${it.sharegrid ? `<a class="btn" href="${it.sharegrid}" rel="noopener">Book on ShareGrid<span class="a" aria-hidden="true">↗</span></a>` : ''}</div></div></div></article>`;
+<div class="acts">${btn(contact(SERVICE.rental, 'Rent: ' + it.name), 'Rent', true)}${it.sharegrid ? `<a class="btn" href="${it.sharegrid}" target="_blank" rel="noopener">Book on ShareGrid<span class="a" aria-hidden="true">↗</span></a>` : ''}</div></div></div></article>`;
 };
 
 pages.rental = () => ({
@@ -359,6 +405,8 @@ pages.rental = () => ({
 <div class="two"><div><p class="kicker plain">The Frame by Frame rental collection</p><h2>Our own gear. Show-ready and cased.</h2></div>
 <div><p class="lede" style="margin-top:0">LED, video signal, and live audio we own, maintain, and run ourselves. Pick up in West Covina, or have it delivered and set up across Los Angeles, Orange County, and the Inland Empire. When a show needs more, we add gear from trusted rental partners.</p>
 <div class="tags">${['Owned &amp; maintained in house', 'Delivery &amp; setup available', 'Operator on request'].map((t) => `<span>${t}</span>`).join('')}</div></div></div>
+<div class="sharegrid" id="sharegrid"><div class="sg-head">${sgIcon}<div><span class="mono">Book online</span><h3>Book instantly on ShareGrid.</h3><p>These pieces can be booked and paid for on ShareGrid, with its rental coverage. Everything else is quoted by email.</p></div></div>
+<ul>${RENTAL.flatMap(([, , , , items]) => items).filter((it) => it.sharegrid).map((it) => `<li><a href="${it.sharegrid}" target="_blank" rel="noopener"><span>${it.name}</span><b>${it.price}<small>${it.per}</small></b><i aria-hidden="true">↗</i></a></li>`).join('')}</ul></div>
 <nav class="cat-nav" aria-label="Rental categories">${RENTAL.map(([id, l, h, , items]) => `<a href="#rent-${id}"><b>${l}</b>${h}<i>${items.length}</i></a>`).join('')}</nav>
 ${RENTAL.map(([id, l, h, p, items]) => `<div class="cat" id="rent-${id}"><div class="cat-head"><span class="l">${l}</span><div><h3>${h}</h3><p>${p}</p></div></div><div class="items">${items.map(rentalItem).join('')}</div></div>`).join('')}
 <p class="note">Day rates are before delivery, setup, labor, and tax. LED walls are quoted to the room and schedule. Questions? <a class="tlink" href="mailto:${BIZ.email}">${BIZ.email}</a>.</p>
@@ -435,11 +483,11 @@ ${photo('novalct-screen.jpg', 'NovaLCT Screen Configuration window showing sendi
 </div></section>
 <section class="sec chapter grid-bg"><div class="wrap two" style="align-items:center">
 <div><p class="n">02</p><p class="kicker plain">Verify</p><h2>Read the wall like a map.</h2><p class="lede">Every cabinet shows its own address. S is the sending card, P is the port, # is its place along the run: S:01, P:01 to P:03, #001 onward.</p><p class="lede" style="margin-top:0">If the wall matches the screen, the routing is right. If a label is out of order, we find it now, not at doors.</p></div>
-<div class="figs" style="grid-template-columns:minmax(0,1fr)">${photo('cabinet-map.jpg', 'LED wall cabinets each labelled with sending card, port, and cabinet number during a mapping test', 'Cabinet map', 'S · P · #')}${video('full-wall-map.mp4', '', 'Muted loop of the full wall showing each cabinet address while content runs underneath', 'Full wall', 'Map confirmed')}</div>
+<div class="figs" style="grid-template-columns:minmax(0,1fr)">${photo('cabinet-map.jpg', 'LED wall cabinets each labelled with sending card, port, and cabinet number during a mapping test', 'Cabinet map', 'Card · port · cabinet')}${video('full-wall-map.mp4', 'full-wall-map-poster.jpg', 'Muted loop of the full wall showing each cabinet address while content runs underneath', 'Full wall', 'Map confirmed')}</div>
 </div></section>
 <section class="sec chapter"><div class="wrap two" style="align-items:center">
 <div><p class="n">03</p><p class="kicker plain">Go live</p><h2>Then the picture.</h2><p class="lede">A full-canvas test pattern runs across the whole wall. Then content takes over.</p><p class="note">Client and venue are not named on purpose.</p></div>
-${video('test-pattern.mp4', '', 'Muted loop of a full-canvas test pattern across the LED wall', 'Full canvas', 'Test pattern')}
+${video('test-pattern.mp4', 'test-pattern-poster.jpg', 'Muted loop of a full-canvas test pattern across the LED wall', 'Full canvas', 'Test pattern')}
 </div></section>
 ${ctaBlock('Next wall', 'Need a wall commissioned?', btn(L('contact', 'inquiry'), 'Request availability', true) + btn(L('permanent-led'), 'Permanent LED'))}
 `,
@@ -452,7 +500,7 @@ pages.contact = () => ({
   body: `
 <section class="hero sec grid-bg">${plus}<div class="wrap">${secLabel('01', 'Contact')}
 <p class="kicker">Contact</p><h1 style="max-width:11em">Email us or send the scope.</h1>
-<div class="contact-big"><a href="mailto:${BIZ.email}">${BIZ.email}</a></div></div></section>
+<div class="contact-big"><a href="mailto:${BIZ.email}">${BIZ.email}</a></div>${socials()}</div></section>
 <section class="sec" id="inquiry"><div class="wrap two">
 <div><p class="kicker plain">Availability</p><h2>Send the show details.</h2><p class="lede">Choose a route and share the essentials. The clearer the scope, the faster we can confirm fit, availability, and next steps.</p>
 <div class="panel" style="margin-top:30px"><span class="mono">What helps</span>Dates, venue, position or gear, schedule, and budget or rate range.</div></div>
@@ -481,7 +529,7 @@ pages['404'] = () => ({
 <section class="hero sec grid-bg"><div class="wrap"><p class="kicker">404 / No route</p><h1>This page is not on the plot.</h1>
 <p class="lede">The signal stops here. Try one of the live routes below.</p>
 <div class="btns">${btn(L(''), 'Back to home', true)}${btn(L('contact', 'inquiry'), 'Send an inquiry')}</div>
-<div class="tags" style="margin-top:40px">${NAV.filter(([t]) => t !== 'Work').map(([t, s]) => `<a class="tlink" style="margin-right:18px" href="${L(s)}">${t}</a>`).join('')}</div></div></section>`,
+<div class="tags" style="margin-top:40px">${NAV.map(([t, s]) => `<a class="tlink" style="margin-right:18px" href="${L(s)}">${t}</a>`).join('')}</div></div></section>`,
 });
 
 // ---------- write ----------
