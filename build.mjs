@@ -73,6 +73,14 @@ const ytEmbed = (id, title, label, caption) => `<figure class="fig wide yt"><div
 <noscript><a class="yt-play" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="yt-title">${title}</span><span class="yt-meta">Watch on YouTube</span></a></noscript></div>
 <figcaption><span>${label}</span><strong>${caption}</strong><a class="yt-link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a></figcaption></figure>`;
 
+const pmHref = () => (PREVIEW ? A('pixel-mapper/index.html') : '/pixel-mapper');
+const pmCard = () => `<div class="wrap"><article class="pm-card" id="pixel-mapper">
+<div class="pm-art" aria-hidden="true">${Array.from({ length: 15 }, (_, i) => `<i${[0, 1, 2, 7, 6, 5].includes(i) ? ' class="on"' : ''}${i === 5 ? ' data-end' : ''}></i>`).join('')}<b class="pm-port">P1</b></div>
+<div class="pm-body"><span class="mono">Play · 5 levels</span><h2>Pixel Mapper</h2>
+<p>Patch the data run from each processor port to every cabinet on the wall. Route around the truss, don’t cross cables, and keep every port inside its load. From First Patch to Full Rig.</p>
+<a class="btn solid" href="${pmHref()}">Play Pixel Mapper<span class="a" aria-hidden="true">→</span></a></div>
+</article></div>`;
+
 const igIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
 const ytIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`;
 const sgIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" fill="currentColor"/></svg>`;
@@ -162,12 +170,19 @@ const NAV = [
   ['About', 'about', ''],
   ['Crew', 'crew', ''],
   ['Rentals', 'rental', ''],
-  ['Production', 'production', ''],
-  ['Permanent LED', 'permanent-led', ''],
-  ['Graduations', 'graduations', ''],
-  ['Work', 'work', ''],
+  ['Production', 'production', '', [['Permanent LED', 'permanent-led'], ['Graduations', 'graduations']]],
+  ['Work', 'field-guide', '', [['Field Work', 'work']]],
   ['Contact', 'contact', ''],
 ];
+// Every page in the menu, children included (footer, 404)
+const NAV_FLAT = NAV.flatMap(([t, s, h, kids]) => [[t, s, h], ...(kids || []).map(([kt, ks]) => [kt, ks, ''])]);
+const navHTML = (current) => NAV.map(([t, s, h, kids]) => {
+  const here = current === t ? ' aria-current="page"' : '';
+  if (!kids) return `<a href="${L(s, h)}"${here}>${t}</a>`;
+  const inKids = kids.some(([kt]) => kt === current);
+  return `<div class="nav-group${inKids ? ' in' : ''}"><div class="nav-top"><a href="${L(s, h)}"${here}>${t}</a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sub-${s}" aria-label="Show ${t} pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+<ul class="nav-sub" id="sub-${s}">${kids.map(([kt, ks]) => `<li><a href="${L(ks)}"${current === kt ? ' aria-current="page"' : ''}>${kt}</a></li>`).join('')}</ul></div>`;
+}).join('');
 
 const layout = ({ slug, title, desc, body, current, ldjson = '' }) => {
   const canonical = SITE + (slug === 'index' ? '/' : '/' + slug);
@@ -198,7 +213,7 @@ ${ldjson}
 <div class="rail" aria-hidden="true"><span class="v">Signal flow</span><i class="on"></i><i></i><i></i><i></i><span class="s">Active</span></div>
 <header class="head"><div class="wrap">
 ${logo(L(''))}
-<nav class="nav" id="nav" aria-label="Main">${NAV.map(([t, s, h]) => `<a href="${L(s, h)}"${current === t ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<nav class="nav" id="nav" aria-label="Main">${navHTML(current)}</nav>
 ${btn(L('contact', 'inquiry'), 'Request availability', false, '↗')}
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 </div></header>
@@ -210,7 +225,7 @@ ${body}
 <div class="foot-grid">
 <div>${logo(L(''))}<p style="margin-top:20px">${BIZ.owner} · Los Angeles, California · Available for travel</p></div>
 <div><span class="mono">Reach us</span><ul><li><a href="mailto:${BIZ.email}">${BIZ.email}</a></li><li><a href="${BIZ.instagram}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${BIZ.youtube}" target="_blank" rel="noopener">YouTube</a></li><li><a href="${L('rental', 'sharegrid')}">Book on ShareGrid</a></li><li><a href="${BIZ.linkedin}" target="_blank" rel="noopener">LinkedIn</a></li></ul></div>
-<div><span class="mono">Pages</span><ul>${NAV.map(([t, s]) => `<li><a href="${L(s)}">${t}</a></li>`).join('')}<li><a href="${L('projects/led-wall-commissioning')}">LED wall project</a></li></ul></div>
+<div><span class="mono">Pages</span><ul>${NAV_FLAT.map(([t, s]) => `<li><a href="${L(s)}">${t}</a></li>`).join('')}<li><a href="${L('projects/led-wall-commissioning')}">LED wall project</a></li></ul></div>
 </div>
 <div class="base"><span>© <span id="year">2026</span> ${BIZ.name}</span><a href="#content">Back to top ↑</a></div>
 </div></footer>
@@ -325,12 +340,13 @@ ${ctaBlock('Next show', 'Bring us the scope. We’ll help find the path.', btn(L
 pages.work = () => ({
   title: 'Field Work | Frame by Frame Productions',
   desc: 'Selected field work from Frame by Frame Productions: LED wall builds and mapping, media-server playback, IMAG, and show control at concerts, ballrooms, and festivals.',
-  current: 'Work',
+  current: 'Field Work',
   body: `
 <section class="showcase work-hero"><div class="wrap show-head">
 <div><p class="kicker" style="color:var(--blue2)">Field work</p><h1>In the room<br>when it counts.</h1></div>
 <div><p class="lede">A look at the rooms, walls, and control positions behind the shows. LED engineering, media servers, broadcast and IMAG, and show-day crew.</p>${socials('dark')}</div></div>
 <div class="wrap"><div class="reel">${ytEmbed(BIZ.ytVideo, 'NovaLCT for Beginners: Map Your First LED Wall', 'Watch', 'Tracing data, fixing a reversed row, and sizing the pixel canvas on a 3 × 2 wall')}</div></div>
+${pmCard()}
 ${gallery(WORK, 'full')}
 <div class="wrap"><p class="note" style="color:#8c8a84">Photos show assigned technical roles within larger client and vendor production teams. Client names are left out on purpose. Tap any photo to see it larger.</p></div>
 </section>
@@ -430,6 +446,8 @@ pages.production = () => ({
     + scopeBlock('One coordinated video plan, clear responsibilities, and fewer loose ends between vendors, crew, and show management.', ['Pre-production and technical advance', 'LED, screens, playback, and switching', 'Crew coordination and vendor sourcing', 'Show-day video execution'], 'What starts the plan', ['Event goal, date, venue, and audience', 'Run of show and key video moments', 'Existing vendors or equipment', 'Target budget and decision timeline'])
     + trioBlock(['Equipment, content, crew, and vendors can drift apart as the event develops.', 'One coordinated video plan with clear responsibilities from technical advance through show day.', 'We coordinate the video system, staffing, content path, preparation, and on-site execution through one point of contact.'], ['Corporate meetings and conferences', 'General sessions and keynotes', 'Breakout and concurrent sessions', 'Galas and fundraisers', 'Graduations and commencements', 'Concerts, festivals, and tour support', 'Premieres and brand activations', 'Trade-show booths and exhibits', 'Recording, broadcast, and streaming'])
     + workflowBlock('Production', [['Discover', 'Start with the event outcome', 'We review the audience, venue, run of show, visual moments, existing vendors, and decision timeline.'], ['Advance', 'Build one coordinated video plan', 'Equipment, signal flow, content, crew, responsibilities, and backup plans come together in one scope.'], ['Execute', 'Carry the plan through show day', 'The video department advances, prepares, operates, communicates, and responds as the event changes.']], ['Defined video scope and ownership', 'Coordinated vendors, gear, and crew', 'Show-ready execution plan'])
+    + `<section class="sec" id="more"><div class="wrap"><p class="kicker">Also under Production</p><h2 style="max-width:12em">Specialized production work.</h2>
+<div class="cols2 prod-more">${[['Graduations', 'graduations', 'Multi-camera ceremony livestreams, outdoor LED walls for stadium IMAG, and full ceremony packages for school districts, colleges, and cities.', 'See graduations'], ['Permanent LED', 'permanent-led', 'LED commissioning, documentation, and ongoing support for billboard owners, manufacturers, installers, venues, and houses of worship.', 'See permanent LED']].map(([h, sl, p, c], i) => `<article class="card"><span class="n">0${i + 1}</span><h3>${h}</h3><p>${p}</p><div class="foot">${btn(L(sl), c, false, '→')}</div></article>`).join('')}</div></div></section>`
     + ctaBlock('Ready when the scope is', 'Send the essentials. Get a real answer.', btn(contact(SERVICE.full), 'Plan my production', true)),
 });
 
@@ -499,6 +517,87 @@ ${ctaBlock('Next wall', 'Need a wall commissioned?', btn(L('contact', 'inquiry')
 `,
 });
 
+// ---------- LED Wall Field Guide (three print products) ----------
+// Fill in each price and checkout link when they're set (Stripe, Gumroad, Lemon Squeezy, Lulu, Shopify).
+// While a price is empty the card says "Price coming soon"; while a link is empty the button points to a placeholder anchor.
+const FG_BOOKS = [
+  { key: 'field-notes', img: 'fg-field-notes.jpg', name: 'Field Notes', pages: '15 pages', tag: 'Quick reference',
+    blurb: 'The whole job in 15 pages. The one to keep in the rack drawer for fast answers at load-in and during the show.',
+    items: ['SX40 &amp; XD 10G hardware breakdown', '6-step on-site mapping workflow', 'Trunk-and-string topology rules', 'Bandwidth, bit-depth, power and distro math', 'Symptom-based live troubleshooting', 'Camera and broadcast survival', 'Pre-show, strike and crash-kit checklists'],
+    price: '', checkout: '' },
+  { key: 'the-guide', img: 'fg-the-guide.jpg', name: 'The Guide', pages: '40 pages', tag: 'Full field guide',
+    blurb: 'The complete reference, from the first look at a dark wall to the paperwork after the show.',
+    items: ['Emergency decision tree for a dark wall', 'Signal flow, panels and redundancy loops', 'Data capacity and pixel math tables', 'Source setup and canvas mapping', 'Electrical planning principles', 'Camera sync and scan lines', 'Processor and input diagnostics, index and sources'],
+    price: '', checkout: '', featured: true },
+  { key: 'worksheets', img: 'fg-worksheets.jpg', name: 'Worksheets', pages: '42 pages', tag: 'Write-in pad',
+    blurb: 'A write-in pad with room for five shows, so every advance, patch and handoff ends up in one place.',
+    items: ['Project advance form', 'Data patch schedule', 'Electrical handoff sheet', 'Pre-show and strike checklists', 'Incident log', 'Notes pages for each show'],
+    price: '', checkout: '' },
+];
+const fgBuy = (bk) => {
+  if (!bk.checkout) {
+    const note = PREVIEW ? `<em class="swap fg-swap">Checkout link goes here once it exists</em>` : '';
+    return `<span class="btn ${bk.featured ? 'solid' : ''} fg-buy is-soon" aria-disabled="true">${bk.name} coming soon</span>${note}`;
+  }
+  const label = bk.price ? `Buy ${bk.name} — ${bk.price}` : `Get ${bk.name}`;
+  return `<a class="btn ${bk.featured ? 'solid' : ''} fg-buy" href="${bk.checkout}" target="_blank" rel="noopener">${label}<span class="a" aria-hidden="true">→</span></a>`;
+};
+const fgPrice = (bk) => bk.price ? `<p class="fg-price"><b>${bk.price}</b><small>USD</small></p>`
+  : `<p class="fg-price soon"><b>Price coming soon</b>${PREVIEW ? '<em class="swap fg-swap" style="text-align:left">Price goes here</em>' : ''}</p>`;
+const FG_INSIDE = [
+  ['01 / Hardware', 'SX40 &amp; XD 10G Breakdown', 'Ports, trunking limits, 1G vs. 10G fiber and copper handoffs, and redundancy loops explained plainly.'],
+  ['02 / Mapping', 'Step-by-Step Setup Workflow', 'From blank project and genlock sync to adding fixtures, assigning strings, and locking in your canvas.'],
+  ['03 / Topology', 'Trunk-and-String Rules', 'Visual cabling layouts so you route panels cleanly without blowing your pixel or frame-rate budget.'],
+  ['04 / Math', 'Bandwidth &amp; Bit-Depth Tables', 'Quick-reference limits for exact panel counts per port at 8-bit, 10-bit, and 12-bit before you run cable.'],
+  ['05 / Faults', 'Symptom-Based Troubleshooting', 'Fast fault trees for dark columns, flickering tiles, mismatched color temperature, and dropped sync.'],
+  ['06 / Show site', 'Pre-Show Checklists', 'Load-in, power distribution, processor verification, and strike routines you can run on autopilot.'],
+];
+const FG_FAQ = [
+  ['Who are these books built for?', 'First-time LED wall engineers, freelance AV technicians, and V2s stepping up to operate Brompton Tessera SX40 racks and XD 10G data distribution units on live events.'],
+  ['Which book do I need?', 'Field Notes is the fast reference, The Guide is the full detail, and Worksheets is the paperwork for each show. They’re made to work together, and each one stands on its own.'],
+  ['Is this an official Brompton book?', 'No. It’s an independent field reference, not an official Brompton Technology publication. Always check the current Brompton documentation for the firmware you’re running, and your show’s approved power plan.'],
+];
+
+pages['field-guide'] = () => ({
+  title: 'LED Wall Field Guide | Brompton Tessera Field Books | Frame by Frame Productions',
+  desc: 'Three 5" × 8" coil-bound field books for LED wall engineers and video techs: Field Notes, The Guide, and Worksheets for Brompton Tessera SX40 and XD 10G shows.',
+  current: 'Work',
+  body: `
+<section class="showcase fg-hero"><div class="wrap fg-hero-grid">
+<div><p class="kicker" style="color:var(--blue2)">Field Edition · Three 5" × 8" coil-bound books</p>
+<h1>When the wall is dark and doors open in 20 minutes.</h1>
+<p class="lede">The no-fluff field books for first-time LED wall engineers and video techs. Built for <b>Brompton Tessera SX40</b>, <b>XD 10G topology</b>, canvas mapping, and rapid live-show troubleshooting.</p>
+<div class="btns"><a class="btn solid" href="#books">See the three books<span class="a" aria-hidden="true">→</span></a><a class="btn fg-ghost" href="#inside">See What’s Inside<span class="a" aria-hidden="true">↓</span></a></div>
+<ul class="fg-checks"><li>5" × 8" coil-bound</li><li>Lays flat at the rack</li><li>Zero filler manual jargon</li></ul></div>
+<div class="fg-fan" aria-hidden="true">${FG_BOOKS.map((bk) => `<img src="${A('images/' + bk.img)}" alt="" width="640" height="1024">`).join('')}</div>
+</div></section>
+
+<section class="sec dark grid-bg fg-pricing" id="books"><div class="wrap">
+<div class="fg-center"><p class="kicker" style="color:var(--blue2);justify-content:center">Pick Your Book</p><h2>One small investment beats one bad load-in.</h2>
+<p class="lede">A fast reference, the full guide, and a write-in pad for every show. Keep one in your Pelican, or carry all three.</p></div>
+<div class="fg-tiers">
+${FG_BOOKS.map((bk) => `<article class="fg-tier fg-book-card${bk.featured ? ' featured' : ''}" id="${bk.key}">
+${bk.featured ? '<span class="fg-flag">The full reference</span>' : ''}
+<figure class="fg-shot"><img src="${A('images/' + bk.img)}" alt="${esc(bk.name + ' cover, LED Wall Field Guide')}" loading="lazy" width="640" height="1024"></figure>
+<span class="mono">${bk.tag} · ${bk.pages}</span><h3>${bk.name}</h3>${fgPrice(bk)}<p class="fg-blurb">${bk.blurb}</p>
+<ul class="fg-list">${bk.items.map((i) => `<li>${i}</li>`).join('')}</ul>${fgBuy(bk)}</article>`).join('\n')}
+</div>
+<p class="note fg-specs">All three: 5" × 8" trim · coil-bound · full color</p>
+</div></section>
+
+<section class="sec" id="inside"><div class="wrap">
+<p class="kicker">Built for Load-In</p><h2 style="max-width:13em">Everything you need at the rack. Nothing you don’t.</h2>
+<p class="lede">Skip the 400-page factory PDFs. Every section is formatted to scan fast under dim backstage work lights.</p>
+<div class="fg-inside">${FG_INSIDE.map(([k, h, p]) => `<article><span class="mono">${k}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
+</div></section>
+
+<section class="sec" id="faq" style="border-top:0;padding-top:0"><div class="wrap fg-faq-wrap">
+<div><p class="kicker">FAQ</p><h2>Quick FAQ</h2></div>
+<div class="fg-faq">${FG_FAQ.map(([q, a]) => `<details><summary>${q}<span aria-hidden="true">+</span></summary><p>${a}</p></details>`).join('')}</div>
+</div>
+<div class="wrap"><p class="note fg-legal">LED Wall Field Guide · 5" × 8" field books. © 2026 ${BIZ.owner}. Independent field reference; not affiliated with Brompton Technology.</p></div></section>`,
+});
+
 pages.contact = () => ({
   title: 'Contact | Frame by Frame Productions',
   desc: `Email ${BIZ.email} or send your show details for LED, video crew, rentals, or a full video package.`,
@@ -535,7 +634,7 @@ pages['404'] = () => ({
 <section class="hero sec grid-bg"><div class="wrap"><p class="kicker">404 / No route</p><h1>This page is not on the plot.</h1>
 <p class="lede">The signal stops here. Try one of the live routes below.</p>
 <div class="btns">${btn(L(''), 'Back to home', true)}${btn(L('contact', 'inquiry'), 'Send an inquiry')}</div>
-<div class="tags" style="margin-top:40px">${NAV.map(([t, s]) => `<a class="tlink" style="margin-right:18px" href="${L(s)}">${t}</a>`).join('')}</div></div></section>`,
+<div class="tags" style="margin-top:40px">${NAV_FLAT.map(([t, s]) => `<a class="tlink" style="margin-right:18px" href="${L(s)}">${t}</a>`).join('')}</div></div></section>`,
 });
 
 // ---------- write ----------
@@ -554,6 +653,7 @@ if (PREVIEW) {
   for (const f of ['styles.css', 'site.js', 'favicon.svg']) fs.copyFileSync(path.join(PUB, f), path.join(OUT, f));
   fs.cpSync(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
   if (fs.existsSync(path.join(PUB, 'images'))) fs.cpSync(path.join(PUB, 'images'), path.join(OUT, 'images'), { recursive: true });
+  if (fs.existsSync(path.join(PUB, 'pixel-mapper'))) fs.cpSync(path.join(PUB, 'pixel-mapper'), path.join(OUT, 'pixel-mapper'), { recursive: true });
 } else {
   const today = new Date().toISOString().slice(0, 10);
   const urls = Object.keys(pages).filter((s) => s !== '404').map((s) => `  <url><loc>${SITE}${s === 'index' ? '/' : '/' + s}</loc><lastmod>${today}</lastmod></url>`);

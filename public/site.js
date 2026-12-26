@@ -12,7 +12,7 @@
     btn.addEventListener('click', () => set(!nav.classList.contains('open')));
     nav.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-    window.matchMedia('(min-width:1021px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+    window.matchMedia('(min-width:1241px)').addEventListener('change', (m) => { if (m.matches) set(false); });
   }
 
   // Inquiry form
@@ -118,4 +118,15 @@ document.querySelectorAll('[data-yt]').forEach((box) => {
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     box.replaceChildren(f);
   });
+});
+
+// Menu dropdowns (Production > Permanent LED, Graduations)
+document.querySelectorAll('.nav-group').forEach((g) => {
+  const t = g.querySelector('.nav-toggle');
+  if (!t) return;
+  const set = (open) => { g.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open)); };
+  t.addEventListener('click', (e) => { e.stopPropagation(); set(!g.classList.contains('open')); });
+  g.addEventListener('keydown', (e) => { if (e.key === 'Escape' && g.classList.contains('open')) { set(false); t.focus(); e.stopPropagation(); } });
+  g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget)) set(false); });
+  document.addEventListener('click', (e) => { if (!g.contains(e.target)) set(false); });
 });

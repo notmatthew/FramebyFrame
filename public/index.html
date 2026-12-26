@@ -2,831 +2,123 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12">
-<title>PIXEL MAPPER</title>
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b0d12;
-    --rail: #12151c;
-    --line: #262b36;
-    --text: #dfe5ee;
-    --dim: #8b95a6;
-    --face: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    display: grid;
-    grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
-    grid-template-areas: "head" "brief" "loads" "stage" "hint";
-    height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font: 15px/1.35 var(--face);
-    -webkit-user-select: none; user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame by Frame Productions | LED &amp; Video Production Support, Los Angeles</title>
 
-  header {
-    grid-area: head;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 18px;
-    background: var(--rail);
-    border-bottom: 1px solid var(--line);
-  }
-  h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .14em; white-space: nowrap; }
-  .nav { display: flex; align-items: center; gap: 6px; }
-  .tools { display: flex; justify-content: flex-end; gap: 8px; }
-  #levelNo { min-width: 78px; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
+<meta name="description" content="LED engineering, media-server operation, video crew, and rental packages for production companies, rental houses, and event teams. Los Angeles based, available for travel.">
+<link rel="canonical" href="https://framebyframeav.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frame by Frame Productions">
+<meta property="og:title" content="Frame by Frame Productions | LED &amp; Video Production Support, Los Angeles">
+<meta property="og:description" content="LED engineering, media-server operation, video crew, and rental packages for production companies, rental houses, and event teams. Los Angeles based, available for travel.">
+<meta property="og:url" content="https://framebyframeav.com/">
 
-  button {
-    min-width: 40px; height: 40px;
-    padding: 0 13px;
-    color: var(--text);
-    background: #1a1e28;
-    border: 1px solid #333a48;
-    border-radius: 5px;
-    font: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background .12s, border-color .12s;
-  }
-  button:hover:not(:disabled) { background: #242a37; border-color: #4a5468; }
-  button:active:not(:disabled) { background: #11141b; }
-  button:disabled { opacity: .35; cursor: default; }
-  button:focus-visible { outline: 2px solid #00f0ff; outline-offset: 2px; }
-  button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  #brief { grid-area: brief; margin: 0; padding: 12px 18px 0; text-align: center; color: var(--dim); text-wrap: balance; }
-  #brief b { margin-right: 8px; color: var(--text); font-weight: 600; }
-
-  #loads { grid-area: loads; display: flex; justify-content: center; gap: 10px 28px; padding: 10px 18px 0; }
-  .load { --c: #fff; display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .load .badge { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #0b0d12; font-weight: 700; line-height: 25px; text-align: center; }
-  .load .bar { display: flex; gap: 2px; height: 14px; }
-  .load .bar i { width: 8px; border-radius: 1px; background: #232834; transition: background .12s; }
-  .load .bar i.on { background: var(--c); }
-  .load .num { min-width: 54px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .load button { height: 32px; min-width: 32px; padding: 0 9px; font-size: 14px; color: var(--dim); }
-  .load.over { animation: shake .3s; }
-  .load.over .num { color: #ff6b5e; }
-  @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
-
-  #stage { grid-area: stage; position: relative; min-height: 0; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  #again { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: #dfe5ee; border-color: #dfe5ee; color: #0b0d12; font-weight: 600; }
-  #again:hover { background: #fff; }
-  [hidden] { display: none !important; }
-
-  #hint { grid-area: hint; margin: 0; padding: 0 14px 14px; text-align: center; color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #hint.alert { color: #ffb4a8; }
-
-  @media (max-width: 720px) {
-    header { grid-template-columns: auto 1fr; padding: 8px 12px; }
-    h1 { display: none; }
-    #brief { padding: 10px 12px 0; font-size: 14px; }
-    #loads { flex-direction: column; align-items: stretch; gap: 5px; padding: 8px 12px 0; }
-    .load .bar { flex: 1; }
-    .load .bar i { flex: 1; width: auto; }
-    #hint { font-size: 12.5px; }
-  }
-  @media (max-width: 460px) { .wide { display: none; } #hint { min-height: 48px; white-space: normal; text-wrap: balance; } }
-  @media (max-width: 350px) { header { gap: 4px; padding: 8px; } .nav { gap: 2px; } .tools { gap: 5px; } #levelNo { min-width: 64px; font-size: 17px; } }
-  /* Short landscape screens: move the HUD beside the wall. */
-  @media (max-height: 520px) and (min-width: 560px) {
-    body { grid-template: auto auto minmax(0, 1fr) auto / 270px minmax(0, 1fr); grid-template-areas: "head stage" "brief stage" "loads stage" "hint stage"; }
-    header { grid-template-columns: 1fr; gap: 8px; }
-    h1 { display: none; }
-    .nav, .tools { justify-content: center; }
-    #loads { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; padding: 10px 12px 0; }
-    .load .bar { flex: 1; } .load .bar i { flex: 1; width: auto; }
-    #hint { font-size: 12px; white-space: normal; }
-  }
-  @media (prefers-reduced-motion: reduce) { .load.over { animation: none; } }
-</style>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4f0e8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter-tight-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Frame by Frame Productions","url":"https://framebyframeav.com/","email":"hello@framebyframeav.com","slogan":"Complex video. Calm execution.","founder":{"@type":"Person","name":"Matthew Gonzalez"},"address":{"@type":"PostalAddress","addressLocality":"Los Angeles","addressRegion":"CA","addressCountry":"US"},"areaServed":["Los Angeles","Orange County","Inland Empire"],"sameAs":["https://www.instagram.com/framebyframeav/","https://www.youtube.com/@framebyframeav","https://www.linkedin.com/in/matthew-gonzalez1"]}</script>
 </head>
 <body>
-  <header>
-    <h1>PIXEL MAPPER</h1>
-    <div class="nav">
-      <button id="prev" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <span id="levelNo">01 / 05</span>
-      <button id="next" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="tools">
-      <button id="reset" aria-label="Reset level">Reset<span class="wide"> Level</span></button>
-      <button id="mute" aria-label="Mute audio" aria-pressed="false"></button>
-    </div>
-  </header>
-  <p id="brief"></p>
-  <div id="loads"></div>
-  <main id="stage">
-    <canvas id="wall" aria-label="LED wall puzzle grid"></canvas>
-    <button id="again" hidden>Start over from level 1</button>
-  </main>
-  <p id="hint" role="status"></p>
+<a class="skip" href="#content">Skip to content</a>
+<div class="rail" aria-hidden="true"><span class="v">Signal flow</span><i class="on"></i><i></i><i></i><i></i><span class="s">Active</span></div>
+<header class="head"><div class="wrap">
+<a class="logo" href="/" aria-label="Frame by Frame Productions home"><span class="word"><b>Frame</b><b>By Frame</b><i><s></s><u></u>Productions</i></span><svg class="" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="26" height="26" fill="none" stroke="#1557d9" stroke-width="3.2"/><rect x="11" y="11" width="26" height="26" fill="none" stroke="#7c9ad6" stroke-width="3.2"/><rect x="19" y="19" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></a>
+<nav class="nav" id="nav" aria-label="Main"><a href="/about">About</a><a href="/crew">Crew</a><a href="/rental">Rentals</a><div class="nav-group"><div class="nav-top"><a href="/production">Production</a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sub-production" aria-label="Show Production pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+<ul class="nav-sub" id="sub-production"><li><a href="/permanent-led">Permanent LED</a></li><li><a href="/graduations">Graduations</a></li></ul></div><div class="nav-group"><div class="nav-top"><a href="/field-guide">Work</a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sub-field-guide" aria-label="Show Work pages"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
+<ul class="nav-sub" id="sub-field-guide"><li><a href="/work">Field Work</a></li></ul></div><a href="/contact">Contact</a></nav>
+<a class="btn" href="/contact#inquiry">Request availability<span class="a" aria-hidden="true">↗</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</div></header>
+<main id="content">
 
-<script>
-'use strict';
+<section class="hero sec grid-bg"><div class="wrap two">
+<div><p class="kicker">Los Angeles based · Available for travel</p>
+<h1>LED &amp; video support for production companies and rental houses.</h1>
+<p class="lede">Reliable technical crew, LED engineering, media-server operation, and video systems support, ready to slot into your production.</p>
+<div class="btns"><a class="btn solid" href="/contact#inquiry">Request availability<span class="a" aria-hidden="true">→</span></a><a class="btn" href="#how">See how it works<span class="a" aria-hidden="true">↓</span></a></div>
+<div class="chips" aria-label="Core platforms"><span>Novastar</span><span>Brompton</span><span>Barco E2</span><span>Resolume</span><span>ATEM</span></div></div>
+<div><svg class="schem" viewBox="0 0 560 520" role="img" aria-label="Signal plan drawing: four inputs feed a primary processor that drives an LED canvas and four outputs, with a redundant backup path">
+<defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="rgba(21,87,217,.16)" stroke-width="1"/></pattern><pattern id="d" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.1" fill="rgba(21,87,217,.45)"/></pattern></defs>
+<rect x="0" y="0" width="560" height="520" fill="url(#g)"/>
+<text x="16" y="24" font-size="11" fill="#1557d9" letter-spacing="1.5">SYSTEM / VIDEO SIGNAL PLAN</text>
+<line x1="190" y1="54" x2="500" y2="54" stroke="#1557d9"/><rect x="314" y="44" width="62" height="20" fill="#f4f0e8"/><text x="345" y="58" font-size="11" fill="#1557d9" text-anchor="middle">7680 px</text>
+<rect x="190" y="76" width="310" height="150" fill="url(#d)" stroke="#1557d9" stroke-width="2.5"/>
+<line x1="345" y1="76" x2="345" y2="226" stroke="#1557d9" stroke-width="1"/><line x1="190" y1="151" x2="500" y2="151" stroke="#1557d9" stroke-width="1"/>
+<path d="M337 151h16M345 143v16" stroke="#ee4a36" stroke-width="2"/>
+<text x="16" y="108" font-size="11" fill="#1557d9">SDI 01</text><line x1="76" y1="104" x2="170" y2="104" stroke="#1557d9"/><text x="16" y="134" font-size="11" fill="#1557d9">SDI 02</text><line x1="76" y1="130" x2="170" y2="130" stroke="#1557d9"/><text x="16" y="160" font-size="11" fill="#1557d9">HDMI 01</text><line x1="76" y1="156" x2="170" y2="156" stroke="#1557d9"/><text x="16" y="186" font-size="11" fill="#1557d9">DP 01</text><line x1="76" y1="182" x2="170" y2="182" stroke="#1557d9"/>
+<rect x="190" y="256" width="200" height="38" fill="#f4f0e8" stroke="#1557d9" stroke-width="1.5"/><text x="290" y="279" font-size="11" fill="#1557d9" text-anchor="middle" letter-spacing="1">PRIMARY PROCESSOR</text>
+<rect x="180" y="318" width="220" height="160" fill="#f4f0e8" stroke="#1557d9" stroke-width="1.5"/>
+<rect x="206" y="340" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="248" y="340" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="290" y="340" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="332" y="340" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="374" y="340" width="6" height="6" fill="#1557d9" opacity="0.7"/><rect x="206" y="374" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="248" y="374" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="290" y="374" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="332" y="374" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="374" y="374" width="6" height="6" fill="#1557d9" opacity="0.7"/><rect x="206" y="408" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="248" y="408" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="290" y="408" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="332" y="408" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="374" y="408" width="6" height="6" fill="#1557d9" opacity="0.7"/><rect x="206" y="442" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="248" y="442" width="6" height="6" fill="#1557d9" opacity="1"/><rect x="290" y="442" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="332" y="442" width="6" height="6" fill="#1557d9" opacity="0.45"/><rect x="374" y="442" width="6" height="6" fill="#1557d9" opacity="0.7"/>
+<path d="M228 450V366h92" fill="none" stroke="#ee4a36" stroke-width="2"/><path d="M290 430v-34h60" fill="none" stroke="#ee4a36" stroke-width="2"/>
+<line x1="410" y1="352" x2="480" y2="352" stroke="#ee4a36" stroke-dasharray="2 3"/><text x="488" y="356" font-size="11" fill="#1557d9">OUT 01</text><line x1="410" y1="382" x2="480" y2="382" stroke="#ee4a36" stroke-dasharray="2 3"/><text x="488" y="386" font-size="11" fill="#1557d9">OUT 02</text><line x1="410" y1="412" x2="480" y2="412" stroke="#ee4a36" stroke-dasharray="2 3"/><text x="488" y="416" font-size="11" fill="#1557d9">OUT 03</text><line x1="410" y1="442" x2="480" y2="442" stroke="#ee4a36" stroke-dasharray="2 3"/><text x="488" y="446" font-size="11" fill="#1557d9">OUT 04</text>
+<text x="540" y="506" font-size="10" fill="#ee4a36" letter-spacing="1" text-anchor="end">REDUNDANCY PATH / ACTIVE</text>
+<path d="M290 226v30M290 294v24" stroke="#1557d9" stroke-width="1.5"/>
+</svg></div>
+</div></section>
+<div class="band" aria-label="What we offer"><div class="wrap"><span>Technical crew</span><span>LED &amp; video rentals</span><span>Full video packages</span><span>Los Angeles · Available to travel</span></div></div>
 
-/* ==========================================================================
-   1. LEVEL DEFINITIONS
-   Map legend:  .  LED cabinet that needs a signal
-                #  dead zone / rigging (unroutable)
-                1-3  source port
-                a-c  cabinet locked to port 1-3
-   limits[n] is the cabinet limit of port n+1 (the port tile itself is free).
-   All levels were checked with an exhaustive solver; the number of distinct
-   solutions is noted beside each one.
-   ========================================================================== */
-const PORT_COLORS = ['#00f0ff', '#ffb020', '#ff3d81'];
+<section class="sec" id="about"><span class="plus" aria-hidden="true">+</span><div class="wrap"><div class="sec-label"><span class="n">01</span><span class="t">About</span></div>
+<div class="two"><div><p class="kicker plain">About + field work</p><h2>Built in the field.<br>Ready for show day.</h2>
+<p class="lede">Frame by Frame Productions supports the video department behind live events, from LED mapping and processor configuration to media-server playback, switching, broadcast support, and show-site crew. We fit into production teams, communicate clearly, and keep the technical path organized before doors open.</p>
+<div class="btns"><a class="tlink" href="/about#field-work">See about + selected work ↗</a></div></div>
+<div class="figs"><figure class="fig "><img src="/images/show-systems.jpg" alt="Video control position facing a live event stage and display system" loading="lazy"><figcaption><span>Show systems</span><strong>Video control and live display</strong></figcaption></figure><figure class="fig "><img src="/images/led-mapping.jpg" alt="LED processor mapping interface during system configuration" loading="lazy"><figcaption><span>LED engineering</span><strong>Mapping and configuration</strong></figcaption></figure></div>
+</div></div></section>
 
-const LEVELS = [
-  { name: 'First Patch',                                   // 52 solutions
-    brief: 'One port can feed all fifteen cabinets, in a single run.',
-    limits: [15],
-    map: ['1...',
-          '....',
-          '....',
-          '....'] },
-  { name: 'Rigging Points',                                // 56 solutions
-    brief: 'Truss blocks two tiles. Route the run around it.',
-    limits: [22],
-    map: ['1....',
-          '.....',
-          '.#...',
-          '...#.',
-          '.....'] },
-  { name: 'Split Feed',                                    // 180 solutions
-    brief: 'Two ports share the wall. Cables can’t cross.',
-    limits: [13, 10],
-    map: ['.....',
-          '.1...',
-          '.....',
-          '...2.',
-          '.....'] },
-  { name: 'Locked Inputs',                                 // 4 solutions
-    brief: 'Tinted cabinets only accept the port they are numbered for.',
-    limits: [18, 16],
-    map: ['a...b.',
-          '.1....',
-          '.b....',
-          '.a....',
-          '...2..',
-          '...ab.'] },
-  { name: 'Full Rig',                                      // 5 solutions
-    brief: 'Three ports, four truss points, no spare capacity.',
-    limits: [9, 11, 9],
-    map: ['......',
-          '.#..#.',
-          '.1..2.',
-          '......',
-          '.#3.#.',
-          '......'] },
-];
+<section class="sec dark grid-bg" id="how"><span class="plus" aria-hidden="true">+</span><div class="wrap"><div class="sec-label"><span class="n">02</span><span class="t">How it works</span></div>
+<div class="two"><div><h2>Three ways to work together. One short brief.</h2>
+<p class="lede">Whichever route fits, you send the same few details. We use them to match the right crew, rental partner, or production plan.</p>
+<div style="margin-top:36px;border:1px solid rgba(255,255,255,.14)"><svg class="schem" viewBox="0 0 520 300" role="img" aria-label="Drawing of a dual-port LED canvas map: two data ports snake through rows of cabinets">
+<rect x="0" y="0" width="520" height="300" fill="#f4f0e8"/>
+<text x="20" y="30" font-size="11" fill="#1557d9" letter-spacing="1.5">TECHNICAL MARK / DUAL-PORT CANVAS</text>
+<rect x="60" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="110" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="160" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="210" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="260" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="310" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="360" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="410" y="60" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="60" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="110" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="160" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="210" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="260" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="310" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="360" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="410" y="124" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="60" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="110" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="160" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="210" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="260" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="310" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="360" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/><rect x="410" y="188" width="46" height="60" fill="none" stroke="#16171a" stroke-opacity=".35"/>
+<path d="M83 90H433M433 90v0" stroke="#1557d9" stroke-width="3" fill="none"/><path d="M433 90c18 0 18 64 0 64H83" stroke="#1557d9" stroke-width="3" fill="none"/>
+<path d="M83 218H433" stroke="#ee4a36" stroke-width="3" fill="none"/>
+<circle cx="60" cy="90" r="7" fill="#1557d9"/><circle cx="60" cy="218" r="7" fill="#ee4a36"/>
+<text x="20" y="94" font-size="11" fill="#1557d9">P1</text><text x="20" y="222" font-size="11" fill="#ee4a36">P2</text>
+<text x="20" y="282" font-size="10" fill="#16171a" opacity=".6" letter-spacing="1">PORT 1 / ROWS 1–2 · PORT 2 / ROW 3</text>
+</svg></div>
+<p style="margin-top:20px"><strong style="color:#ece8df">Clear scope in. A useful answer out.</strong><br>No generic package · No unnecessary gear · No wasted calls</p></div>
+<div class="steps" style="border-color:rgba(124,154,214,.35)">
+<div class="step"><span class="n">01</span><div><strong>Choose your route</strong><em>Tell us whether you need crew, rental gear, or a complete package.</em></div><span class="a" aria-hidden="true">→</span></div><div class="step"><span class="n">02</span><div><strong>Share the real scope</strong><em>Dates, venue, schedule, equipment, deliverables, and budget range.</em></div><span class="a" aria-hidden="true">→</span></div><div class="step"><span class="n">03</span><div><strong>Get a matched answer</strong><em>We confirm fit, line up the right people and partners, and send clear next steps.</em></div><span class="a" aria-hidden="true">→</span></div>
+</div></div></div></section>
 
-/** Turn an ASCII level into { rows, cols, cells[], ports[] }. */
-function parseLevel(def) {
-  const rows = def.map.length, cols = def.map[0].length;
-  const cells = [], ports = [];
-  def.map.join('').split('').forEach((ch, i) => {
-    const cell = { i, r: Math.floor(i / cols), c: i % cols, type: 'panel', port: -1, lock: -1 };
-    if (ch === '#') cell.type = 'dead';
-    else if (/[1-9]/.test(ch)) {
-      cell.type = 'source';
-      cell.port = Number(ch) - 1;
-      ports[cell.port] = { id: cell.port, source: i, limit: def.limits[cell.port], color: PORT_COLORS[cell.port] };
-    } else if (ch !== '.') cell.lock = ch.charCodeAt(0) - 97;
-    cells.push(cell);
-  });
-  return { rows, cols, cells, ports };
-}
+<section class="showcase" id="work" aria-label="Field work">
+<div class="wrap show-head"><div><p class="kicker" style="color:var(--blue2)">Field work / In the room</p><h2>Shows we’ve<br>kept on screen.</h2></div>
+<div><p class="lede">LED mapping, media servers, IMAG, and show control at concerts, ballrooms, and festivals. Real crews, real rooms, real deadlines.</p>
+<div class="btns"><a class="btn solid" href="/work">See all the work<span class="a" aria-hidden="true">→</span></a></div><div class="socials dark"><a class="soc" href="https://www.instagram.com/framebyframeav/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span><small>Instagram</small>@framebyframeav</span></a><a class="soc" href="https://www.youtube.com/@framebyframeav" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg><span><small>YouTube</small>@framebyframeav</span></a></div></div></div>
+<div class="mosaic home"><a class="shot tall" href="/images/show-control.jpg" data-lb data-cap="Show control / Technical operation in live environments"><img src="/images/show-control.jpg" alt="Matthew Gonzalez at the show-control position during a large outdoor live event" loading="lazy"><span class="tcap"><b>Show control</b><em>Technical operation in live environments</em></span></a><a class="shot tall" href="/images/led-ceiling.jpg" data-lb data-cap="Immersive LED / Ceiling environment"><img src="/images/led-ceiling.jpg" alt="Immersive LED ceiling above a live audience" loading="lazy"><span class="tcap"><b>Immersive LED</b><em>Ceiling environment</em></span></a><a class="shot wide" href="/images/wall-build.jpg" data-lb data-cap="LED wall build / Rows lighting up as they map"><img src="/images/wall-build.jpg" alt="Side view of an LED wall in an ornate ballroom, with rows lighting up and cabinet labels visible as the wall is mapped" loading="lazy"><span class="tcap"><b>LED wall build</b><em>Rows lighting up as they map</em></span></a><a class="shot tall" href="/images/touring-led.jpg" data-lb data-cap="Touring video / Large-format LED under live show conditions"><img src="/images/touring-led.jpg" alt="Large-format LED columns operating in an outdoor live-event environment" loading="lazy"><span class="tcap"><b>Touring video</b><em>Large-format LED under live show conditions</em></span></a><a class="shot tall" href="/images/imag.jpg" data-lb data-cap="Broadcast + IMAG / Camera support and live image magnification"><img src="/images/imag.jpg" alt="Corporate event stage with large IMAG display and broadcast cameras" loading="lazy"><span class="tcap"><b>Broadcast + IMAG</b><em>Camera support and live image magnification</em></span></a><a class="shot tall" href="/images/resolume.jpg" data-lb data-cap="Media server / Resolume programming and cue preparation"><img src="/images/resolume.jpg" alt="Resolume media-server interface at a live show-control position" loading="lazy"><span class="tcap"><b>Media server</b><em>Resolume programming and cue preparation</em></span></a><a class="shot wide" href="/images/cabinet-map.jpg" data-lb data-cap="Cabinet map / Every cabinet addressed and verified"><img src="/images/cabinet-map.jpg" alt="LED wall cabinets each labelled with sending card, port, and cabinet number during a mapping test" loading="lazy"><span class="tcap"><b>Cabinet map</b><em>Every cabinet addressed and verified</em></span></a><a class="shot tall" href="/images/multi-panel.jpg" data-lb data-cap="Live visuals / Multi-panel playback"><img src="/images/multi-panel.jpg" alt="Live performance beneath a multi-panel LED ceiling" loading="lazy"><span class="tcap"><b>Live visuals</b><em>Multi-panel playback</em></span></a></div>
+</section>
 
-/* ==========================================================================
-   2. STATE MANAGEMENT
-   runs[p].path is the only gameplay truth: cell indexes from the port outward.
-   Everything else on a run (trace, len) exists to animate it.
-   ========================================================================== */
-const clock = () => performance.now() / 1000;
-const ADVANCE_AFTER = 3.6;     // seconds of SIGNAL LOCKED before the next level
+<section class="sec" id="services"><span class="plus" aria-hidden="true">+</span><div class="wrap"><div class="sec-label"><span class="n">03</span><span class="t">Services</span></div>
+<div class="two" style="margin-bottom:44px"><h2>Pick the route that fits how you book.</h2><p class="lede" style="margin-top:0">Need one operator, a full crew, gear for the room, or a single point of contact for the whole video package? The work scales to what the job actually needs.</p></div>
+<div class="cols3">
+<article class="card"><div class="top"><span class="n">01</span><span class="mono">Production partners</span></div><h3>Production companies &amp; rental houses</h3><p>Add reliable LED, video, broadcast, or show crew to your production without rebuilding your vendor list.</p><div class="best"><span class="mono">Best for</span>Production companies · Rental houses · Venues · Technical producers</div><div class="pills"><span>LED engineer</span><span>V1 / video</span><span>Broadcast</span><span>Show crew</span></div><div class="foot"><a class="btn" href="/crew">Request crew<span class="a" aria-hidden="true">→</span></a></div></article><article class="card"><div class="top"><span class="n">02</span><span class="mono">Event teams</span></div><h3>Event planners, agencies &amp; venues</h3><p>Get the right LED, processing, playback, and support package for the room, from our own gear and trusted rental partners.</p><div class="best"><span class="mono">Best for</span>Event planners · Agencies · Exhibitors · Venues · Corporate teams</div><div class="pills"><span>LED walls</span><span>Processors</span><span>Switching</span><span>Playback</span></div><div class="foot"><a class="btn" href="/rental">See rental gear<span class="a" aria-hidden="true">→</span></a></div></article><article class="card"><div class="top"><span class="n">03</span><span class="mono">End clients</span></div><h3>Brands &amp; corporate event teams</h3><p>Use one point of contact for video equipment, engineering, crew, advance, and show-day execution.</p><div class="best"><span class="mono">Best for</span>Brands · Marketing teams · Event agencies · Conference producers</div><div class="pills"><span>Advance</span><span>Gear</span><span>Crew</span><span>Execution</span></div><div class="foot"><a class="btn" href="/production">Plan my production<span class="a" aria-hidden="true">→</span></a></div></article>
+</div>
+<aside class="panel" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between"><div style="max-width:44em"><span class="mono">Permanent LED</span>Commissioning, documentation, and support for walls that stay up. We join as a technical partner, not as the installer.</div><a class="tlink" href="/permanent-led">See the scope →</a></aside>
+</div></section>
 
-const state = {
-  levelIndex: 0,
-  level: null,
-  runs: [],
-  phase: 'play',               // 'play' | 'locked'
-  lockedAt: 0,
-  fault: null,                 // { cell, at }
-  fx: [],                      // per-cell light animation { glow, port, litAt }
-};
+<section class="sec grid-bg"><span class="plus" aria-hidden="true">+</span><div class="wrap"><div class="sec-label"><span class="n">04</span><span class="t">Standards</span></div>
+<div class="two" style="margin-bottom:44px"><h2>Prepared before doors. Clear when it counts.</h2><p class="lede" style="margin-top:0">Live-event video should feel calm to the people responsible for the show. The system, staffing, and communication are shaped around the real scope, then carried through with a practical plan for change.</p></div>
+<div class="cols4"><article class="card"><span class="n">01</span><h3>Clear communication</h3><p>Plain-language guidance for clients and precise technical communication for crews, producers, and vendors.</p></article><article class="card"><span class="n">02</span><h3>Right-sized systems</h3><p>Recommendations based on what the show actually needs, not the biggest or most expensive equipment list.</p></article><article class="card"><span class="n">03</span><h3>Prepared for live</h3><p>Advance, testing, signal checks, and practical backup paths are worked out before doors open.</p></article><article class="card"><span class="n">04</span><h3>Flexible engagement</h3><p>Bring in one operator, a complete crew, rental gear, or coordinated video support from advance through show day.</p></article></div>
+<div class="two" style="margin-top:20px"><div class="panel"><span class="mono">Service area</span><strong class="lg">Los Angeles based</strong>Los Angeles, Orange County, the Inland Empire, and travel projects case by case.</div>
+<div class="panel"><span class="mono">Platform experience</span><div class="tags" style="margin-top:0"><span>Novastar</span><span>Brompton</span><span>Barco Event Master / E2</span><span>Resolume</span><span>ATEM</span></div></div></div>
+</div></section>
 
-function loadLevel(index) {
-  endDrag();
-  state.levelIndex = index;
-  state.level = parseLevel(LEVELS[index]);
-  state.runs = state.level.ports.map(p => ({ path: [p.source], trace: [p.source], len: 0 }));
-  state.fx = state.level.cells.map(() => ({ glow: 0, port: -1, litAt: 0 }));
-  state.phase = 'play';
-  state.fault = null;
-  buildHud();
-  layout();
-}
+<section class="sec cta grid-bg"><span class="plus" aria-hidden="true">+</span><div class="wrap"><p class="kicker">Availability</p><h2>Send the show details.</h2><div class="btns"><a class="btn solid" href="/contact#inquiry">Start an inquiry<span class="a" aria-hidden="true">→</span></a></div>
+<div class="contact-big"><a href="mailto:hello@framebyframeav.com">hello@framebyframeav.com</a></div></div></section>
 
-const load = p => state.runs[p].path.length - 1;
-const headOf = p => state.runs[p].path[state.runs[p].path.length - 1];
-/** Which port's run occupies a cell, or -1. Source tiles belong to their port. */
-const ownerOf = cell => state.runs.findIndex(run => run.path.includes(cell));
-
-function isAdjacent(a, b) {
-  const A = state.level.cells[a], B = state.level.cells[b];
-  return Math.abs(A.r - B.r) + Math.abs(A.c - B.c) === 1;
-}
-
-/** Why port p may not extend into a cell, or null if it may. Add new tile rules here. */
-function blockReason(p, i) {
-  const cell = state.level.cells[i];
-  if (cell.type === 'dead') return 'Rigging in the way: cables can’t pass through truss';
-  if (ownerOf(i) === p) return 'A cable can’t cross itself';
-  if (ownerOf(i) >= 0) return 'Cables can’t cross';
-  if (cell.lock >= 0 && cell.lock !== p) return `This cabinet only accepts port ${cell.lock + 1}`;
-  if (load(p) >= state.level.ports[p].limit) return `Port ${p + 1} is at its limit of ${state.level.ports[p].limit} cabinets`;
-  return null;
-}
-
-function extendRun(p, i) {
-  const run = state.runs[p];
-  run.path.push(i);
-  run.trace = run.path.slice();
-  run.len = Math.min(run.len, run.path.length - 1);
-  Object.assign(state.fx[i], { port: p, litAt: clock() });
-  sound.patch(load(p) / state.level.ports[p].limit);
-  updateLoads();
-  if (isSolved()) lockSignal();
-}
-
-/** Keep the first `keep` cells of a run (1 = just the port). */
-function cutRun(p, keep) {
-  const run = state.runs[p];
-  if (run.path.length <= keep) return;
-  run.path.length = keep;        // trace keeps the old tail so the cable reels in
-  sound.unpatch();
-  updateLoads();
-}
-
-function isSolved() {
-  const { cells, ports } = state.level;
-  return ports.every(p => load(p.id) <= p.limit) && cells.every(cell => {
-    if (cell.type !== 'panel') return true;
-    const owner = ownerOf(cell.i);
-    return owner >= 0 && (cell.lock < 0 || cell.lock === owner);
-  });
-}
-
-function lockSignal() {
-  endDrag();
-  state.phase = 'locked';
-  state.lockedAt = clock();
-  sound.complete();
-  const last = state.levelIndex === LEVELS.length - 1;
-  say(last ? 'All five walls mapped' : 'Wall mapped', false, 60);
-  $('again').hidden = !last;
-}
-
-function reportFault(i, message) {
-  const now = clock();
-  if (state.fault && state.fault.cell === i && now - state.fault.at < 0.4) return;
-  state.fault = { cell: i, at: now };
-  sound.thud();
-  say(message, true);
-}
-
-/* ==========================================================================
-   3. INPUT HANDLING
-   ========================================================================== */
-const drag = { pointer: null, port: -1, x: 0, y: 0, cell: -1 };
-
-function endDrag() { drag.pointer = null; drag.port = -1; drag.cell = -1; }
-
-function cellAt(x, y) {
-  const c = Math.floor((x - view.x) / view.s), r = Math.floor((y - view.y) / view.s);
-  const { rows, cols } = state.level;
-  return r < 0 || c < 0 || r >= rows || c >= cols ? -1 : r * cols + c;
-}
-
-function localPoint(e) {
-  const box = canvas.getBoundingClientRect();
-  return { x: e.clientX - box.left, y: e.clientY - box.top };
-}
-
-function onPointerDown(e) {
-  sound.wake();
-  if (state.phase !== 'play' || drag.pointer !== null) return;
-  const { x, y } = localPoint(e), i = cellAt(x, y);
-  if (i < 0) return;
-  const p = ownerOf(i);
-
-  if (e.button === 2 || (e.button === 0 && e.ctrlKey)) {   // ctrl-click is right-click on macOS
-    if (p >= 0) cutRun(p, 1);
-    return;
-  }
-  if (e.button !== 0) return;
-  if (p < 0) {
-    if (state.level.cells[i].type === 'panel') say('Start from a numbered port or the end of a cable', false);
-    return;
-  }
-  // Pressing mid-cable cuts everything after that cabinet, then keeps dragging from it.
-  cutRun(p, state.runs[p].path.indexOf(i) + 1);
-  Object.assign(drag, { pointer: e.pointerId, port: p, x, y, cell: i });
-  canvas.setPointerCapture(e.pointerId);
-}
-
-function onPointerMove(e) {
-  const { x, y } = localPoint(e);
-  if (e.pointerId !== drag.pointer) {
-    if (drag.pointer === null) setCursor(cellAt(x, y));
-    return;
-  }
-  // Walk the pointer's path in small steps so fast drags don't skip cabinets.
-  const steps = Math.max(1, Math.ceil(Math.hypot(x - drag.x, y - drag.y) / (view.s / 5)));
-  const x0 = drag.x, y0 = drag.y;
-  for (let k = 1; k <= steps && drag.pointer !== null; k++) {
-    const i = cellAt(x0 + (x - x0) * k / steps, y0 + (y - y0) * k / steps);
-    if (i !== drag.cell) { drag.cell = i; if (i >= 0) dragInto(drag.port, i); }
-  }
-  drag.x = x; drag.y = y;
-}
-
-/** The pointer has entered cell i while dragging port p's cable. */
-function dragInto(p, i) {
-  const path = state.runs[p].path, at = path.indexOf(i);
-  if (at === path.length - 1) return;
-  // Retrace. The small window also forgives cutting a corner on the way back.
-  if (at >= 0 && at >= path.length - 4) return cutRun(p, at + 1);
-
-  const head = headOf(p);
-  if (isAdjacent(head, i)) {
-    const reason = blockReason(p, i);
-    if (!reason) return extendRun(p, i);
-    if (/limit/.test(reason)) flashLoad(p);
-    return reportFault(i, reason);
-  }
-  // Pointer slipped diagonally past a corner: route through whichever side is open.
-  const { cells, cols } = state.level, A = cells[head], B = cells[i];
-  if (Math.abs(A.r - B.r) === 1 && Math.abs(A.c - B.c) === 1 && load(p) + 2 <= state.level.ports[p].limit && !blockReason(p, i)) {
-    const via = [A.r * cols + B.c, B.r * cols + A.c].find(v => !blockReason(p, v));
-    if (via !== undefined) { extendRun(p, via); extendRun(p, i); }
-  }
-}
-
-function setCursor(i) {
-  const p = i < 0 || state.phase !== 'play' ? -1 : ownerOf(i);
-  canvas.style.cursor = p < 0 ? 'default' : i === headOf(p) ? 'grab' : 'pointer';
-}
-
-function bindInput() {
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    canvas.addEventListener(type, e => { if (e.pointerId === drag.pointer) endDrag(); });
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-  const go = index => { sound.wake(); loadLevel(index); };
-  $('prev').onclick = () => go(state.levelIndex - 1);
-  $('next').onclick = () => go(state.levelIndex + 1);
-  $('reset').onclick = () => go(state.levelIndex);
-  $('again').onclick = () => go(0);
-  $('mute').onclick = () => { sound.wake(); sound.setMuted(!sound.muted); drawMute(); };
-}
-
-/* ==========================================================================
-   4. AUDIO SYNTH
-   ========================================================================== */
-const sound = {
-  ctx: null, out: null, noise: null, muted: false,
-
-  /** Browsers only allow audio after a gesture, so this runs on every press. */
-  wake() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      this.ctx = new AC();
-      this.out = this.ctx.createGain();
-      this.out.gain.value = this.muted ? 0 : 0.5;
-      this.out.connect(this.ctx.destination);
-      this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.05, this.ctx.sampleRate);
-      const d = this.noise.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-  },
-  setMuted(m) {
-    this.muted = m;
-    if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.01);
-  },
-  envelope(peak, at, decay) {
-    const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(peak, at + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
-    g.connect(this.out);
-    return g;
-  },
-  tone(type, from, to, peak, decay, delay = 0) {
-    if (!this.ctx) return;
-    const at = this.ctx.currentTime + delay, o = this.ctx.createOscillator();
-    o.type = type;
-    o.frequency.setValueAtTime(from, at);
-    o.frequency.exponentialRampToValueAtTime(to, at + decay);
-    o.connect(this.envelope(peak, at, decay));
-    o.start(at); o.stop(at + decay + 0.02);
-  },
-  tick(freq, peak) {
-    if (!this.ctx) return;
-    const at = this.ctx.currentTime, src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter();
-    src.buffer = this.noise;
-    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.6;
-    src.connect(f); f.connect(this.envelope(peak, at, 0.035));
-    src.start(at);
-  },
-  patch(fill) { this.tick(2600 + fill * 1400, 0.5); this.tone('triangle', 420 + fill * 380, 300 + fill * 300, 0.13, 0.05); },
-  unpatch()   { this.tick(1500, 0.3); this.tone('triangle', 260, 180, 0.09, 0.05); },
-  thud()      { this.tone('sine', 120, 42, 0.6, 0.2); },
-  complete()  {
-    [392, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
-      this.tone('triangle', f, f, 0.2, 0.75, i * 0.09);
-      this.tone('sine', f * 2, f * 2, 0.07, 1.1, i * 0.09);
-    });
-  },
-};
-
-/* ==========================================================================
-   5. RENDERER
-   5a. DOM HUD
-   ========================================================================== */
-const $ = id => document.getElementById(id);
-const HINT = 'Drag from a port to patch panels • Drag back to undo • ' +
-  (matchMedia('(pointer: coarse)').matches ? 'Tap Clear to pull a cable' : 'Right-click to clear');
-let hintTimer = 0;
-
-/** Swap the hint line for a short message, then put the hint back. */
-function say(message, alert, seconds = 2.2) {
-  clearTimeout(hintTimer);
-  $('hint').textContent = message;
-  $('hint').classList.toggle('alert', !!alert);
-  hintTimer = setTimeout(showHint, seconds * 1000);
-}
-function showHint() {
-  clearTimeout(hintTimer);
-  $('hint').textContent = HINT;
-  $('hint').classList.remove('alert');
-}
-
-function buildHud() {
-  const def = LEVELS[state.levelIndex], two = n => String(n).padStart(2, '0');
-  $('levelNo').textContent = `${two(state.levelIndex + 1)} / ${two(LEVELS.length)}`;
-  $('prev').disabled = state.levelIndex === 0;
-  $('next').disabled = state.levelIndex === LEVELS.length - 1;
-  $('brief').innerHTML = `<b>${def.name}</b>${def.brief}`;
-  $('again').hidden = true;
-  $('loads').replaceChildren(...state.level.ports.map(p => {
-    const el = document.createElement('div');
-    el.className = 'load';
-    el.style.setProperty('--c', p.color);
-    el.innerHTML = `<span class="badge">${p.id + 1}</span><span class="bar">${'<i></i>'.repeat(p.limit)}</span>` +
-      `<span class="num"></span><button aria-label="Clear port ${p.id + 1}">Clear</button>`;
-    el.querySelector('button').onclick = () => { sound.wake(); if (state.phase === 'play') cutRun(p.id, 1); };
-    el.onanimationend = () => el.classList.remove('over');
-    return el;
-  }));
-  showHint();
-  updateLoads();
-}
-
-function updateLoads() {
-  state.level.ports.forEach(p => {
-    const el = $('loads').children[p.id], used = load(p.id);
-    el.querySelectorAll('i').forEach((seg, k) => seg.classList.toggle('on', k < used));
-    el.querySelector('.num').textContent = `${used} / ${p.limit}`;
-    el.querySelector('button').disabled = used === 0;
-  });
-}
-
-function flashLoad(p) { $('loads').children[p].classList.add('over'); }
-
-function drawMute() {
-  const speaker = '<path d="M4 9v6h4l5 4V5L8 9z"/>';
-  $('mute').innerHTML = `<svg viewBox="0 0 24 24">${speaker}${sound.muted ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/>'}</svg>`;
-  $('mute').setAttribute('aria-pressed', sound.muted);
-  $('mute').title = sound.muted ? 'Unmute audio' : 'Mute audio';
-}
-
-/* --------------------------------------------------------------------------
-   5b. Canvas: layout and the static layer (cabinets, truss, lock markers)
-   -------------------------------------------------------------------------- */
-const canvas = $('wall'), g = canvas.getContext('2d');
-const backdrop = document.createElement('canvas');
-const view = { w: 0, h: 0, x: 0, y: 0, s: 0, dpr: 1 };
-const DOTS = 10;                          // LED dots per cabinet edge
-const FACE = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif';
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-const clamp01 = v => Math.max(0, Math.min(1, v));
-const centre = i => {
-  const cell = state.level.cells[i];
-  return { x: view.x + (cell.c + 0.5) * view.s, y: view.y + (cell.r + 0.5) * view.s };
-};
-
-function layout() {
-  const { rows, cols } = state.level, w = canvas.clientWidth, h = canvas.clientHeight, pad = 20;
-  view.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  view.w = w; view.h = h;
-  view.s = Math.max(20, Math.floor(Math.min((w - pad * 2) / cols, (h - pad * 2) / rows, 124)));
-  view.x = Math.round((w - view.s * cols) / 2);
-  view.y = Math.round((h - view.s * rows) / 2);
-  for (const c of [canvas, backdrop]) { c.width = Math.round(w * view.dpr); c.height = Math.round(h * view.dpr); }
-  drawBackdrop();
-}
-
-function box(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
-function drawBackdrop() {
-  const b = backdrop.getContext('2d'), { s } = view, { rows, cols, cells } = state.level;
-  b.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  b.clearRect(0, 0, view.w, view.h);
-  box(b, view.x - 9, view.y - 9, cols * s + 18, rows * s + 18, 8);
-  b.fillStyle = '#0f1218'; b.fill();
-  b.strokeStyle = '#2b313d'; b.lineWidth = 1.5; b.stroke();
-  for (const cell of cells) {
-    const x = view.x + cell.c * s, y = view.y + cell.r * s;
-    if (cell.type === 'dead') drawTruss(b, x, y, s);
-    else drawCabinet(b, x, y, s, cell);
-  }
-}
-
-function drawCabinet(b, x, y, s, cell) {
-  box(b, x + 2, y + 2, s - 4, s - 4, 3);
-  b.fillStyle = '#151922'; b.fill();
-  b.strokeStyle = '#2d3441'; b.lineWidth = 1; b.stroke();
-  if (cell.type === 'source') return;
-  b.fillStyle = '#212733';
-  eachDot(x, y, s, (dx, dy, size) => b.fillRect(dx, dy, size, size));
-  if (cell.lock >= 0) {
-    const color = PORT_COLORS[cell.lock];
-    box(b, x + 4, y + 4, s - 8, s - 8, 3);
-    b.fillStyle = color; b.globalAlpha = 0.09; b.fill();
-    b.globalAlpha = 1; b.strokeStyle = color; b.lineWidth = 2; b.stroke();
-  }
-}
-
-/** Cross-braced box truss, so blocked tiles read as rigging and not as dark panels. */
-function drawTruss(b, x, y, s) {
-  const m = s * 0.13, a = x + m, t = y + m, e = x + s - m, d = y + s - m;
-  b.fillStyle = '#0a0c10'; b.fillRect(x + 1, y + 1, s - 2, s - 2);
-  b.lineCap = 'round';
-  const pipes = (width, color) => {
-    b.strokeStyle = color; b.lineWidth = width;
-    b.beginPath(); b.rect(a, t, e - a, d - t);
-    b.moveTo(a, t); b.lineTo(e, d); b.moveTo(e, t); b.lineTo(a, d);
-    b.stroke();
-  };
-  pipes(s * 0.075, '#3a414e');
-  pipes(s * 0.025, '#5b6474');
-  b.fillStyle = '#6d7788';
-  for (const [px, py] of [[a, t], [e, t], [a, d], [e, d], [(a + e) / 2, (t + d) / 2]]) {
-    b.beginPath(); b.arc(px, py, s * 0.055, 0, 7); b.fill();
-  }
-}
-
-function eachDot(x, y, s, fn) {
-  const inset = s * 0.07, pitch = (s - inset * 2) / DOTS, size = pitch * 0.58, off = (pitch - size) / 2;
-  for (let r = 0; r < DOTS; r++)
-    for (let c = 0; c < DOTS; c++) fn(x + inset + c * pitch + off, y + inset + r * pitch + off, size, r, c);
-}
-
-/* --------------------------------------------------------------------------
-   5c. Canvas: per-frame drawing
-   -------------------------------------------------------------------------- */
-function step(now, dt) {
-  for (const run of state.runs) {                      // cables glide to their new length
-    const goal = run.path.length - 1;
-    run.len += (goal - run.len) * (1 - Math.exp(-dt * 24));
-    if (Math.abs(goal - run.len) < 0.01) { run.len = goal; run.trace = run.path.slice(); }
-  }
-  state.fx.forEach((fx, i) => {
-    const lit = state.level.cells[i].type === 'panel' && ownerOf(i) >= 0;
-    fx.glow += ((lit ? 1 : 0) - fx.glow) * (1 - Math.exp(-dt * (lit ? 16 : 10)));
-  });
-  if (state.phase === 'locked' && now - state.lockedAt > ADVANCE_AFTER && state.levelIndex < LEVELS.length - 1)
-    loadLevel(state.levelIndex + 1);
-}
-
-function render(now) {
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, canvas.width, canvas.height);
-  g.drawImage(backdrop, 0, 0);
-  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-
-  const won = state.phase === 'locked' ? now - state.lockedAt : -1;
-  // Two soft in-sync flashes, under 2 Hz to stay clear of photosensitive triggers.
-  const flash = won < 0.15 || won > 1.35 ? 0 : Math.sin((won - 0.15) / 1.2 * Math.PI * 2 - Math.PI / 2) * 0.5 + 0.5;
-  const surge = calm.matches ? 0 : flash;
-
-  state.level.cells.forEach((cell, i) => { if (state.fx[i].glow > 0.01) drawLitPanel(cell, state.fx[i], now, surge, won); });
-  state.runs.forEach((run, p) => drawCable(run, state.level.ports[p], now));
-  state.level.ports.forEach(p => drawSource(p, now));
-  for (const cell of state.level.cells) if (cell.lock >= 0) drawLockTag(cell);
-  drawFault(now);
-  if (won >= 0) drawLockedSign(now, won, surge);
-}
-
-/** A mapped cabinet shows its slice of one continuous wall-wide test pattern. */
-function drawLitPanel(cell, fx, now, surge, won) {
-  const { s } = view, x = view.x + cell.c * s, y = view.y + cell.r * s;
-  const { rows, cols } = state.level, color = PORT_COLORS[fx.port];
-  const wipe = clamp01((now - fx.litAt) / 0.3) * DOTS;
-  const t = calm.matches ? 0 : now;
-  const scan = (t * 11) % (rows * DOTS + 14);
-  g.fillStyle = color;
-  g.globalAlpha = 0.1 * fx.glow; g.fillRect(x + 3, y + 3, s - 6, s - 6);
-  eachDot(x, y, s, (dx, dy, size, r, c) => {
-    if (r > wipe) return;
-    const gx = cell.c * DOTS + c, gy = cell.r * DOTS + r;
-    const phase = won >= 0 ? Math.hypot(gx - cols * DOTS / 2, gy - rows * DOTS / 2) * 0.32 - t * 5
-                           : (gx + gy * 0.7) * 0.2 - t * 1.4;
-    let a = 0.24 + 0.16 * Math.sin(phase);
-    const behind = scan - gy;
-    if (behind >= 0 && behind < 5) a += 0.3 * (1 - behind / 5);
-    if (wipe < DOTS && wipe - r < 2) a = 1;
-    g.globalAlpha = clamp01(a + surge * 0.55) * fx.glow;
-    g.fillRect(dx, dy, size, size);
-  });
-  box(g, x + 2.5, y + 2.5, s - 5, s - 5, 3);
-  g.globalAlpha = (0.65 + surge * 0.35) * fx.glow;
-  g.strokeStyle = color; g.lineWidth = 1.5; g.stroke();
-
-  // Cabinet address, the way LED processors label a mapped wall: port.position
-  const at = fx.port < 0 ? -1 : state.runs[fx.port].path.indexOf(cell.i);
-  if (s >= 58 && at > 0) {
-    g.globalAlpha = fx.glow;
-    const label = `${fx.port + 1}.${String(at).padStart(2, '0')}`, px = Math.round(s * 0.125);
-    g.font = `600 ${px}px ${FACE}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = g.measureText(label).width;
-    g.fillStyle = '#0b0d12'; g.fillRect(x + 6, y + s - px - 9, w + 6, px + 3);
-    g.fillStyle = color; g.fillText(label, x + 9, y + s - px / 2 - 7);
-  }
-  g.globalAlpha = 1;
-}
-
-/** Point at distance d (in cells) along a trace, rounding every corner. */
-function pointAt(trace, d) {
-  const R = 0.3, i = Math.round(d), at = k => centre(trace[k]);
-  const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-  if (i > 0 && i < trace.length - 1 && Math.abs(d - i) < R) {
-    const v = at(i), a = mix(v, at(i - 1), R), b = mix(v, at(i + 1), R), t = (d - i + R) / (2 * R);
-    return mix(mix(a, v, t), mix(v, b, t), t);
-  }
-  const k = Math.max(0, Math.min(trace.length - 2, Math.floor(d)));
-  return trace.length < 2 ? at(0) : mix(at(k), at(k + 1), d - k);
-}
-
-function strokeSpan(trace, from, to, width, color, alpha) {
-  g.beginPath();
-  const n = Math.max(1, Math.ceil((to - from) * 12));
-  for (let k = 0; k <= n; k++) { const p = pointAt(trace, from + (to - from) * k / n); g.lineTo(p.x, p.y); }
-  g.lineWidth = width; g.strokeStyle = color; g.globalAlpha = alpha; g.stroke();
-}
-
-function drawCable(run, port, now) {
-  const { s } = view;
-  g.lineCap = g.lineJoin = 'round';
-  if (run.len > 0.02) {
-    strokeSpan(run.trace, 0, run.len, s * 0.3, '#0b0d12', 0.72);
-    strokeSpan(run.trace, 0, run.len, s * 0.24, port.color, 0.16);
-    strokeSpan(run.trace, 0, run.len, s * 0.17, port.color, 0.28);
-    strokeSpan(run.trace, 0, run.len, s * 0.095, port.color, 1);
-    if (!calm.matches) {
-      const gap = 1.7;                                  // data pulses, port -> last panel
-      for (let d = (now * 3.4) % gap; d < run.len; d += gap) {
-        const p = pointAt(run.trace, d);
-        strokeSpan(run.trace, Math.max(0, d - 0.42), d, s * 0.05, '#ffffff', 0.6);
-        g.globalAlpha = 0.35; g.fillStyle = port.color;
-        g.beginPath(); g.arc(p.x, p.y, s * 0.115, 0, 7); g.fill();
-        g.globalAlpha = 1; g.fillStyle = '#ffffff';
-        g.beginPath(); g.arc(p.x, p.y, s * 0.052, 0, 7); g.fill();
-      }
-    }
-    // Connector: open ring while the port has capacity, solid once it is full.
-    const end = pointAt(run.trace, run.len), full = load(port.id) >= port.limit;
-    g.globalAlpha = 1; g.fillStyle = full ? port.color : '#0b0d12';
-    g.strokeStyle = port.color; g.lineWidth = s * 0.05;
-    g.beginPath(); g.arc(end.x, end.y, s * 0.13, 0, 7); g.fill(); g.stroke();
-    if (!full && state.phase === 'play') drawBeacon(end, s * 0.13, port.color, now);
-  }
-  g.globalAlpha = 1;
-}
-
-/** Expanding ring marking where a cable can be picked up. */
-function drawBeacon(p, r, color, now) {
-  const t = calm.matches ? 0.4 : (now * 0.8) % 1;
-  g.globalAlpha = (1 - t) * 0.6; g.strokeStyle = color; g.lineWidth = 2;
-  g.beginPath(); g.arc(p.x, p.y, r + t * view.s * 0.16, 0, 7); g.stroke();
-  g.globalAlpha = 1;
-}
-
-function drawSource(port, now) {
-  const { s } = view, p = centre(port.source), x = p.x - s / 2, y = p.y - s / 2;
-  box(g, x + 3, y + 3, s - 6, s - 6, 4);
-  g.strokeStyle = port.color; g.lineWidth = 2.5; g.stroke();
-  if (load(port.id) === 0 && state.phase === 'play') drawBeacon(p, s * 0.27, port.color, now);
-  g.fillStyle = port.color;
-  g.globalAlpha = 0.2; g.beginPath(); g.arc(p.x, p.y, s * 0.32, 0, 7); g.fill();
-  g.globalAlpha = 1; g.beginPath(); g.arc(p.x, p.y, s * 0.25, 0, 7); g.fill();
-  g.fillStyle = '#0b0d12'; g.font = `700 ${Math.round(s * 0.32)}px ${FACE}`;
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText(port.id + 1, p.x, p.y + s * 0.115);
-}
-
-function drawLockTag(cell) {
-  const { s } = view, size = Math.max(13, s * 0.22), x = view.x + (cell.c + 1) * s - size - 4, y = view.y + cell.r * s + 4;
-  g.fillStyle = PORT_COLORS[cell.lock]; box(g, x, y, size, size, [0, 3, 0, 4]); g.fill();
-  g.fillStyle = '#0b0d12'; g.font = `700 ${Math.round(size * 0.78)}px ${FACE}`;
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText(cell.lock + 1, x + size / 2, y + size * 0.78);
-}
-
-function drawFault(now) {
-  if (!state.fault) return;
-  const t = (now - state.fault.at) / 0.45;
-  if (t >= 1) { state.fault = null; return; }
-  const { s } = view, p = centre(state.fault.cell);
-  g.globalAlpha = 1 - t;
-  box(g, p.x - s / 2 + 3, p.y - s / 2 + 3, s - 6, s - 6, 4);
-  g.fillStyle = 'rgba(255, 70, 50, .28)'; g.fill();
-  g.strokeStyle = '#ff5a45'; g.lineWidth = 3; g.stroke();
-  g.globalAlpha = 1;
-}
-
-/* 5x7 dot-matrix glyphs, one 5-bit number per row. */
-const GLYPHS = {
-  S: [15, 16, 16, 14, 1, 1, 30],   I: [14, 4, 4, 4, 4, 4, 14],      G: [14, 17, 16, 23, 17, 17, 14],
-  N: [17, 17, 25, 21, 19, 17, 17], A: [14, 17, 17, 31, 17, 17, 17], L: [16, 16, 16, 16, 16, 16, 31],
-  O: [14, 17, 17, 17, 17, 17, 14], C: [14, 17, 16, 16, 16, 17, 14], K: [17, 18, 20, 24, 20, 18, 17],
-  E: [31, 16, 16, 30, 16, 16, 31], D: [30, 17, 17, 17, 17, 17, 30],
-};
-
-function drawLockedSign(now, won, surge) {
-  const { rows, cols } = state.level, { s } = view, W = cols * s, H = rows * s;
-  const breathe = calm.matches ? 0.8 : 0.65 + 0.35 * Math.sin(now * 4);
-  const color = '#c9fbff';
-  g.save();
-  g.strokeStyle = color; g.shadowColor = '#00f0ff';
-  g.globalAlpha = clamp01(won / 0.3) * Math.max(breathe, surge);
-  g.shadowBlur = (14 + 16 * breathe) * view.dpr; g.lineWidth = 3;
-  box(g, view.x - 9, view.y - 9, W + 18, H + 18, 8); g.stroke();
-  g.restore();
-
-  const shown = clamp01((won - 0.85) / 0.45);
-  if (!shown) return;
-  const pitch = W / 42, dot = pitch * 0.8, pw = pitch * 41, ph = pitch * 24;
-  const x = view.x + (W - pw) / 2, y = view.y + (H - ph) / 2;
-  g.globalAlpha = Math.min(1, shown * 2) * 0.94;
-  box(g, x, y, pw, ph, 5); g.fillStyle = '#0b0d12'; g.fill();
-  g.globalAlpha = Math.min(1, shown * 2) * breathe; g.strokeStyle = color; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#ffffff'; g.globalAlpha = 1;
-  ['SIGNAL', 'LOCKED'].forEach((word, line) => [...word].forEach((ch, n) => GLYPHS[ch].forEach((bits, r) => {
-    for (let c = 0; c < 5; c++) {
-      const col = n * 6 + c;
-      if (bits >> (4 - c) & 1 && col <= shown * 36)
-        g.fillRect(x + (3 + col) * pitch, y + (3.6 + line * 10 + r) * pitch, dot, dot);
-    }
-  })));
-}
-
-/* ==========================================================================
-   6. BOOT
-   ========================================================================== */
-let lastFrame = 0;
-function frame(ms) {
-  const now = ms / 1000, dt = Math.min(0.05, Math.max(0, now - lastFrame));
-  lastFrame = now;
-  step(now, dt);
-  render(now);
-  requestAnimationFrame(frame);
-}
-
-drawMute();
-bindInput();
-loadLevel(0);
-// Resizing wipes the canvas after this frame's draw, so repaint straight away to avoid a blank flash.
-new ResizeObserver(() => { layout(); render(clock()); }).observe($('stage'));
-requestAnimationFrame(frame);
-</script>
+</main>
+<footer class="site-foot"><div class="wrap">
+<p class="tag">Complex video.<br><em>Calm execution.</em></p>
+<div class="foot-grid">
+<div><a class="logo" href="/" aria-label="Frame by Frame Productions home"><span class="word"><b>Frame</b><b>By Frame</b><i><s></s><u></u>Productions</i></span><svg class="" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="26" height="26" fill="none" stroke="#1557d9" stroke-width="3.2"/><rect x="11" y="11" width="26" height="26" fill="none" stroke="#7c9ad6" stroke-width="3.2"/><rect x="19" y="19" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></a><p style="margin-top:20px">Matthew Gonzalez · Los Angeles, California · Available for travel</p></div>
+<div><span class="mono">Reach us</span><ul><li><a href="mailto:hello@framebyframeav.com">hello@framebyframeav.com</a></li><li><a href="https://www.instagram.com/framebyframeav/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.youtube.com/@framebyframeav" target="_blank" rel="noopener">YouTube</a></li><li><a href="/rental#sharegrid">Book on ShareGrid</a></li><li><a href="https://www.linkedin.com/in/matthew-gonzalez1" target="_blank" rel="noopener">LinkedIn</a></li></ul></div>
+<div><span class="mono">Pages</span><ul><li><a href="/about">About</a></li><li><a href="/crew">Crew</a></li><li><a href="/rental">Rentals</a></li><li><a href="/production">Production</a></li><li><a href="/permanent-led">Permanent LED</a></li><li><a href="/graduations">Graduations</a></li><li><a href="/field-guide">Work</a></li><li><a href="/work">Field Work</a></li><li><a href="/contact">Contact</a></li><li><a href="/projects/led-wall-commissioning">LED wall project</a></li></ul></div>
+</div>
+<div class="base"><span>© <span id="year">2026</span> Frame by Frame Productions</span><a href="#content">Back to top ↑</a></div>
+</div></footer>
+<script src="/site.js" defer></script>
 </body>
 </html>
