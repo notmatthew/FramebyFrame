@@ -514,3 +514,4 @@ h4{font-size:20px;letter-spacing:-.02em;line-height:1.15}
 .fg-buy.is-soon{cursor:default;opacity:.7;justify-content:center}
 .fg-tier .fg-buy.is-soon:hover{background:transparent;color:#ece8df;border-color:rgba(255,255,255,.35)}
 .fg-tier.featured .fg-buy.is-soon:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.fg-spec{margin:8px 0 0;font:700 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#a9a59c}

@@ -521,25 +521,25 @@ ${ctaBlock('Next wall', 'Need a wall commissioned?', btn(L('contact', 'inquiry')
 // Fill in each price and checkout link when they're set (Stripe, Gumroad, Lemon Squeezy, Lulu, Shopify).
 // While a price is empty the card says "Price coming soon"; while a link is empty the button points to a placeholder anchor.
 const FG_BOOKS = [
-  { key: 'field-notes', img: 'fg-field-notes.jpg', name: 'Field Notes', pages: '15 pages', tag: 'Quick reference',
-    blurb: 'The whole job in 15 pages. The one to keep in the rack drawer for fast answers at load-in and during the show.',
+  { key: 'field-notes', img: 'fg-field-notes.jpg', name: 'Field Notes', pages: '16 pages', tag: 'Quick reference', spec: 'Stapled · premium color',
+    blurb: 'The whole job in 16 pages. The one to keep in the rack drawer for fast answers at load-in and during the show.',
     items: ['SX40 &amp; XD 10G hardware breakdown', '6-step on-site mapping workflow', 'Trunk-and-string topology rules', 'Bandwidth, bit-depth, power and distro math', 'Symptom-based live troubleshooting', 'Camera and broadcast survival', 'Pre-show, strike and crash-kit checklists'],
-    price: '', checkout: '' },
-  { key: 'the-guide', img: 'fg-the-guide.jpg', name: 'The Guide', pages: '40 pages', tag: 'Full field guide',
+    price: '$19.99', checkout: 'https://svc.lulu.com/?items=a8a025f4-b145-4d77-ad7b-afb8b0451613' },
+  { key: 'the-guide', img: 'fg-the-guide.jpg', name: 'The Guide', pages: '40 pages', tag: 'Full field guide', spec: 'Stapled · premium color',
     blurb: 'The complete reference, from the first look at a dark wall to the paperwork after the show.',
     items: ['Emergency decision tree for a dark wall', 'Signal flow, panels and redundancy loops', 'Data capacity and pixel math tables', 'Source setup and canvas mapping', 'Electrical planning principles', 'Camera sync and scan lines', 'Processor and input diagnostics, index and sources'],
-    price: '', checkout: '', featured: true },
-  { key: 'worksheets', img: 'fg-worksheets.jpg', name: 'Worksheets', pages: '42 pages', tag: 'Write-in pad',
-    blurb: 'A write-in pad with room for five shows, so every advance, patch and handoff ends up in one place.',
+    price: '$34.00', checkout: 'https://svc.lulu.com/?items=4765488f-af8b-4213-a752-7379c78a7c0f', featured: true },
+  { key: 'worksheets', img: 'fg-worksheets.jpg', name: 'Worksheets', pages: '44 pages', tag: 'Write-in pad', spec: 'Coil-bound · standard color',
+    blurb: 'A write-in pad with room for five shows, so every advance, patch and handoff ends up in one place. The coil lets it lie flat while you write.',
     items: ['Project advance form', 'Data patch schedule', 'Electrical handoff sheet', 'Pre-show and strike checklists', 'Incident log', 'Notes pages for each show'],
-    price: '', checkout: '' },
+    price: '$17.99', checkout: 'https://svc.lulu.com/?items=69a3f6b4-c977-46aa-885c-02f37442b61f' },
 ];
 const fgBuy = (bk) => {
   if (!bk.checkout) {
     const note = PREVIEW ? `<em class="swap fg-swap">Checkout link goes here once it exists</em>` : '';
     return `<span class="btn ${bk.featured ? 'solid' : ''} fg-buy is-soon" aria-disabled="true">${bk.name} coming soon</span>${note}`;
   }
-  const label = bk.price ? `Buy ${bk.name} — ${bk.price}` : `Get ${bk.name}`;
+  const label = `Buy ${bk.name}`;
   return `<a class="btn ${bk.featured ? 'solid' : ''} fg-buy" href="${bk.checkout}" target="_blank" rel="noopener">${label}<span class="a" aria-hidden="true">→</span></a>`;
 };
 const fgPrice = (bk) => bk.price ? `<p class="fg-price"><b>${bk.price}</b><small>USD</small></p>`
@@ -560,15 +560,15 @@ const FG_FAQ = [
 
 pages['field-guide'] = () => ({
   title: 'LED Wall Field Guide | Brompton Tessera Field Books | Frame by Frame Productions',
-  desc: 'Three 5" × 8" coil-bound field books for LED wall engineers and video techs: Field Notes, The Guide, and Worksheets for Brompton Tessera SX40 and XD 10G shows.',
+  desc: 'Three 5" × 8" field books for LED wall engineers and video techs: Field Notes, The Guide, and Worksheets for Brompton Tessera SX40 and XD 10G shows.',
   current: 'Work',
   body: `
 <section class="showcase fg-hero"><div class="wrap fg-hero-grid">
-<div><p class="kicker" style="color:var(--blue2)">Field Edition · Three 5" × 8" coil-bound books</p>
+<div><p class="kicker" style="color:var(--blue2)">Field Edition · Three 5" × 8" field books</p>
 <h1>When the wall is dark and doors open in 20 minutes.</h1>
 <p class="lede">The no-fluff field books for first-time LED wall engineers and video techs. Built for <b>Brompton Tessera SX40</b>, <b>XD 10G topology</b>, canvas mapping, and rapid live-show troubleshooting.</p>
 <div class="btns"><a class="btn solid" href="#books">See the three books<span class="a" aria-hidden="true">→</span></a><a class="btn fg-ghost" href="#inside">See What’s Inside<span class="a" aria-hidden="true">↓</span></a></div>
-<ul class="fg-checks"><li>5" × 8" coil-bound</li><li>Lays flat at the rack</li><li>Zero filler manual jargon</li></ul></div>
+<ul class="fg-checks"><li>5" × 8" pocket trim</li><li>Worksheets pad lays flat</li><li>Zero filler manual jargon</li></ul></div>
 <div class="fg-fan" aria-hidden="true">${FG_BOOKS.map((bk) => `<img src="${A('images/' + bk.img)}" alt="" width="640" height="1024">`).join('')}</div>
 </div></section>
 
@@ -579,10 +579,10 @@ pages['field-guide'] = () => ({
 ${FG_BOOKS.map((bk) => `<article class="fg-tier fg-book-card${bk.featured ? ' featured' : ''}" id="${bk.key}">
 ${bk.featured ? '<span class="fg-flag">The full reference</span>' : ''}
 <figure class="fg-shot"><img src="${A('images/' + bk.img)}" alt="${esc(bk.name + ' cover, LED Wall Field Guide')}" loading="lazy" width="640" height="1024"></figure>
-<span class="mono">${bk.tag} · ${bk.pages}</span><h3>${bk.name}</h3>${fgPrice(bk)}<p class="fg-blurb">${bk.blurb}</p>
+<span class="mono">${bk.tag} · ${bk.pages}</span><h3>${bk.name}</h3><p class="fg-spec">${bk.spec}</p>${fgPrice(bk)}<p class="fg-blurb">${bk.blurb}</p>
 <ul class="fg-list">${bk.items.map((i) => `<li>${i}</li>`).join('')}</ul>${fgBuy(bk)}</article>`).join('\n')}
 </div>
-<p class="note fg-specs">All three: 5" × 8" trim · coil-bound · full color</p>
+<p class="note fg-specs">All three: 5" × 8" trim · printed on demand by Lulu</p>
 </div></section>
 
 <section class="sec" id="inside"><div class="wrap">
