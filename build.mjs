@@ -74,12 +74,19 @@ const ytEmbed = (id, title, label, caption) => `<figure class="fig wide yt"><div
 <figcaption><span>${label}</span><strong>${caption}</strong><a class="yt-link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a></figcaption></figure>`;
 
 const pmHref = () => (PREVIEW ? A('pixel-mapper/index.html') : '/pixel-mapper');
-const pmCard = () => `<div class="wrap"><article class="pm-card" id="pixel-mapper">
+const pmCard = () => `<article class="pm-card" id="pixel-mapper">
 <div class="pm-art" aria-hidden="true">${Array.from({ length: 15 }, (_, i) => `<i${[0, 1, 2, 7, 6, 5].includes(i) ? ' class="on"' : ''}${i === 5 ? ' data-end' : ''}></i>`).join('')}<b class="pm-port">P1</b></div>
 <div class="pm-body"><span class="mono">Play · 5 levels</span><h2>Pixel Mapper</h2>
 <p>Patch the data run from each processor port to every cabinet on the wall. Route around the truss, don’t cross cables, and keep every port inside its load. From First Patch to Full Rig.</p>
 <a class="btn solid" href="${pmHref()}">Play Pixel Mapper<span class="a" aria-hidden="true">→</span></a></div>
-</article></div>`;
+</article>`;
+const mmHref = () => (PREVIEW ? A('mirror-mirror/index.html') : '/mirror-mirror');
+const mmCard = () => `<article class="pm-card" id="mirror-mirror">
+<div class="mm-art"><img src="${A('images/mirror-mirror.jpg')}" alt="3D view of a tall wedding mirror display with names in gold script, beside flowers and candles" loading="lazy"></div>
+<div class="pm-body"><span class="mono">Explore · 3D</span><h2>Mirror Mirror</h2>
+<p>A wedding mirror that says hello. Look around the entrance in 3D, flip through the welcome sign, seating, photo wall and guestbook, and put your own names on it.</p>
+<a class="btn solid" href="${mmHref()}">Open Mirror Mirror<span class="a" aria-hidden="true">→</span></a></div>
+</article>`;
 
 const igIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>`;
 const ytIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>`;
@@ -346,7 +353,8 @@ pages.work = () => ({
 <div><p class="kicker" style="color:var(--blue2)">Field work</p><h1>In the room<br>when it counts.</h1></div>
 <div><p class="lede">A look at the rooms, walls, and control positions behind the shows. LED engineering, media servers, broadcast and IMAG, and show-day crew.</p>${socials('dark')}</div></div>
 <div class="wrap"><div class="reel">${ytEmbed(BIZ.ytVideo, 'NovaLCT for Beginners: Map Your First LED Wall', 'Watch', 'Tracing data, fixing a reversed row, and sizing the pixel canvas on a 3 × 2 wall')}</div></div>
-${pmCard()}
+<div class="wrap pm-pair">${pmCard()}
+${mmCard()}</div>
 ${gallery(WORK, 'full')}
 <div class="wrap"><p class="note" style="color:#8c8a84">Photos show assigned technical roles within larger client and vendor production teams. Client names are left out on purpose. Tap any photo to see it larger.</p></div>
 </section>
@@ -654,6 +662,11 @@ if (PREVIEW) {
   fs.cpSync(path.join(PUB, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
   if (fs.existsSync(path.join(PUB, 'images'))) fs.cpSync(path.join(PUB, 'images'), path.join(OUT, 'images'), { recursive: true });
   if (fs.existsSync(path.join(PUB, 'pixel-mapper'))) fs.cpSync(path.join(PUB, 'pixel-mapper'), path.join(OUT, 'pixel-mapper'), { recursive: true });
+  if (fs.existsSync(path.join(PUB, 'mirror-mirror'))) {
+    fs.cpSync(path.join(PUB, 'mirror-mirror'), path.join(OUT, 'mirror-mirror'), { recursive: true });
+    const f = path.join(OUT, 'mirror-mirror/index.html');
+    fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/(src="|url\()\/mirror-mirror\//g, '$1').replace('/work#mirror-mirror', '../work.html#mirror-mirror'));
+  }
 } else {
   const today = new Date().toISOString().slice(0, 10);
   const urls = Object.keys(pages).filter((s) => s !== '404').map((s) => `  <url><loc>${SITE}${s === 'index' ? '/' : '/' + s}</loc><lastmod>${today}</lastmod></url>`);

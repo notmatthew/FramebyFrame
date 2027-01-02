@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror Mirror in 3D | Frame by Frame Productions</title>
+<meta name="description" content="Explore Mirror Mirror in 3D: a wedding mirror display with names in gold script, find your seat, a photo wall and a guestbook.">
+<meta name="theme-color" content="#0d0809">
+<link rel="canonical" href="https://framebyframeav.com/mirror-mirror">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Mirror Mirror in 3D">
+<meta property="og:description" content="A wedding mirror display you can explore in 3D. Try your own names on it.">
+<meta property="og:image" content="https://framebyframeav.com/images/mirror-mirror.jpg">
+<style>
+@font-face{font-family:"Great Vibes";src:url(/mirror-mirror/GreatVibes.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Cormorant";src:url(/mirror-mirror/CormorantGaramond.ttf) format("truetype");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--bg:#0d0809;--panel:#1a1214;--line:#3a2b2c;--ink:#f4ece2;--mute:#b9a99a;--gold:#d9b46a;--gold2:#f1dca4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Cormorant",Georgia,serif;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
+#frame{position:relative;width:100%;height:100%;overflow:hidden;background:#140c0e}
+body.v916 #frame{height:100%;width:auto;aspect-ratio:9/16;max-width:100%}
+@supports not (aspect-ratio:1){body.v916 #frame{width:calc(100vh*9/16)}}
+#frame canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:20px;padding:20px}
+#load b{display:block;font:400 54px/1.1 "Great Vibes",cursive;color:var(--gold2);margin-bottom:8px}
+#cap{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;font:italic 500 clamp(16px,3.2vh,30px)/1.2 "Cormorant",serif;color:#f6e7c8;text-shadow:0 2px 14px #000;pointer-events:none;letter-spacing:.02em}
+#cap small{display:block;font-style:normal;font-size:.62em;opacity:.8;margin-top:2px}
+#count{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.72);text-align:center;font-size:22px;z-index:5}
+#count b{display:block;font:400 120px/1 "Great Vibes",cursive;color:var(--gold2)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:22px 20px 28px}
+h1{font:400 40px/1.05 "Great Vibes",cursive;color:var(--gold2);margin:0 0 6px}
+aside p{margin:0 0 14px;color:var(--mute);font-size:17px}
+h2{font:600 15px/1.3 "Cormorant",serif;color:var(--gold);margin:20px 0 8px;letter-spacing:.02em}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 16px/1 "Cormorant",serif;color:var(--ink);background:#261b1d;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#6b5240}
+button[aria-pressed=true]{background:var(--gold);color:#1a1112;border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.big{width:100%;font-size:18px;min-height:52px;margin-top:8px}
+.primary{background:var(--gold);color:#1a1112;border-color:var(--gold)}
+label{display:block;font-size:15px;color:var(--mute);margin:8px 0 3px}
+input[type=text]{width:100%;font:500 16px "Cormorant",serif;color:var(--ink);background:#120c0d;border:1px solid var(--line);border-radius:8px;padding:10px 11px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px;color:var(--ink);min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.note{font-size:15px;color:var(--mute);margin-top:14px}
+.note a{color:var(--gold2)}
+#toggle{display:none}
+body.clean{grid-template-columns:minmax(0,1fr)}
+body.clean aside,body.clean #toggle{display:none!important}
+@media(max-width:820px){
+ body{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;left:0;right:0;bottom:0;max-height:62vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .25s;z-index:4}
+ body.open aside{transform:none}
+ #toggle{display:block;position:fixed;right:12px;bottom:12px;z-index:6;background:rgba(26,18,20,.88)}
+ body.open #toggle{bottom:calc(62vh + 10px)}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body class="v916">
+<main id="stage"><div id="frame"><div id="load"><div><b>Mirror Mirror</b>Setting the scene…</div></div><div id="cap"></div><div id="count"><div><b id="countN">3</b>Start your screen recording now.<br>Tap anywhere afterwards to get the controls back.</div></div></div></main>
+<button id="toggle" type="button">Controls</button>
+<aside id="panel">
+ <h1>Mirror Mirror in 3D</h1>
+ <p>The mirror at a wedding entrance. Put your own names on it, switch screens, or pick “Drag to look” to move around.</p>
+ <button id="rec" type="button" hidden>Record clean take</button>
+ <div class="two"><button class="big" id="replay" type="button">Replay</button><button class="big" id="fs" type="button">Full screen</button></div>
+
+ <h2>Frame</h2>
+ <div class="row" data-k="frame"><button data-v="916">9:16 vertical</button><button data-v="fill">Fill window</button></div>
+
+ <h2>Camera</h2>
+ <div class="row" data-k="cam"><button data-v="cine">Reveal and drift</button><button data-v="orbit">Slow orbit</button><button data-v="hold">Hold</button><button data-v="free">Drag to look</button></div>
+
+ <h2>On the mirror</h2>
+ <div class="row" data-k="screen"><button data-v="auto">All in turn</button><button data-v="welcome">Welcome sign</button><button data-v="seat">Find your seat</button><button data-v="wall">Photo wall</button><button data-v="guest">Guestbook</button></div>
+
+ <h2>Names on the sign</h2>
+ <div class="two"><div><label for="na">First name</label><input type="text" id="na" maxlength="16"></div><div><label for="nb">Second name</label><input type="text" id="nb" maxlength="16"></div></div>
+ <label for="nd">Date line</label><input type="text" id="nd" maxlength="28">
+
+ <div hidden><h2>Caption on the video</h2>
+ <label class="chk"><input type="checkbox" id="capOn"> Show a caption at the bottom</label>
+ <label for="capT">Caption</label><input type="text" id="capT" maxlength="40">
+ <label for="capS">Second line</label><input type="text" id="capS" maxlength="48"></div>
+
+ <p class="note">Sample names and guests are made up.</p>
+ <p class="note"><a href="/work#mirror-mirror">Back to Frame by Frame</a></p>
+</aside>
+
+<script src="/mirror-mirror/three.min.js"></script>
+<script src="/mirror-mirror/OrbitControls.js"></script>
+<script src="/mirror-mirror/RoomEnvironment.js"></script>
+<script src="/mirror-mirror/scene.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF = { frame: '916', cam: 'cine', screen: 'auto', na: 'Isabella', nb: 'Mateo', nd: 'June 14, 2027', capOn: true, capT: 'Mirror Mirror', capS: 'the wedding mirror that says hello' };
+let S = Object.assign({}, DEF);
+try { Object.assign(S, JSON.parse(localStorage.getItem('mm3d') || '{}')); } catch (e) {}
+const hot = window.claude && window.claude.hot;
+const save = () => { try { localStorage.setItem('mm3d', JSON.stringify(S)); } catch (e) {} };
+if (hot && hot.snapshot) hot.snapshot(() => S);
+
+/* ---------- renderer ---------- */
+const frame = $('frame');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+frame.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color(0x150d0f); scene.background = BG; scene.fog = new THREE.FogExp2(0x150d0f, 0.075);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.05, 60);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 1.05, 0); controls.minDistance = 0.8; controls.maxDistance = 8; controls.maxPolarAngle = Math.PI * 0.49; controls.enabled = false;
+
+/* ---------- screen texture ---------- */
+const SC = document.createElement('canvas'); SC.width = 600; SC.height = 1500;
+const sx = SC.getContext('2d');
+const NC = document.createElement('canvas'); NC.width = 600; NC.height = 1500; const nx = NC.getContext('2d');
+const tex = new THREE.CanvasTexture(SC); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+
+const cubeRT = new THREE.WebGLCubeRenderTarget(256, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+const cubeCam = new THREE.CubeCamera(0.05, 40, cubeRT); scene.add(cubeCam);
+const screenMat = new THREE.MeshStandardMaterial({ name: 'MirrorScreen', color: 0x0b0b0b, metalness: 1, roughness: 0.03, envMap: cubeRT.texture, envMapIntensity: 1.5, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.55 });
+
+/* ---------- world ---------- */
+const world = buildWorld(THREE, {
+  screenMaterial: screenMat,
+  addInstances(items, geos, root) {
+    const byGeo = {};
+    items.forEach(it => (byGeo[it.geo] = byGeo[it.geo] || []).push(it));
+    Object.keys(byGeo).forEach(k => {
+      const list = byGeo[k];
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: k === 'leaf' ? 0.7 : 0.62, envMapIntensity: 0.5 });
+      const im = new THREE.InstancedMesh(geos[k], mat, list.length);
+      const c = new THREE.Color();
+      list.forEach((it, i) => { im.setMatrixAt(i, it.matrix); im.setColorAt(i, c.setHex(it.color)); });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.castShadow = k !== 'dot'; im.receiveShadow = true; root.add(im);
+    });
+  }
+});
+scene.add(world.root);
+world.root.traverse(o => { if (o.material && o.material.envMapIntensity !== undefined && o !== world.screen && !o.isInstancedMesh) o.material.envMapIntensity = Math.min(o.material.envMapIntensity, o.material.metalness > 0.5 ? 0.9 : 0.35); });
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xffe6d0, 0x1d1210, 0.38));
+const key = new THREE.SpotLight(0xffd9b0, 2.3, 16, 0.55, 0.85, 1.2); key.position.set(2.3, 3.8, 3.1); key.target.position.set(0.1, 0.9, -0.3);
+key.castShadow = true; key.shadow.mapSize.set(1536, 1536); key.shadow.bias = -0.0004; key.shadow.radius = 4; scene.add(key, key.target);
+const rim = new THREE.SpotLight(0xffb3c2, 1.6, 14, 0.7, 0.9, 1.4); rim.position.set(-2.4, 3.2, -3.4); rim.target.position.set(0.4, 1, -1); scene.add(rim, rim.target);
+const fill = new THREE.PointLight(0xffc99a, 0.35, 8, 2); fill.position.set(-1.5, 1.6, 2.2); scene.add(fill);
+const candleLights = world.candleLights.map(p => { const l = new THREE.PointLight(0xffa75a, 0.9, 3.2, 2); l.position.copy(p); scene.add(l); return l; });
+
+/* ---------- glow sprites ---------- */
+const glowTex = (inner, ring) => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, `rgba(255,255,255,${inner})`); r.addColorStop(ring ? 0.72 : 0.25, `rgba(255,255,255,${ring ? 0.55 : 0.5})`); r.addColorStop(ring ? 0.86 : 0.6, `rgba(255,255,255,${ring ? 0.75 : 0.12})`); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+};
+const bokehT = glowTex(0.5, true), softT = glowTex(1, false);
+const sprites = world.sprites.map(s => {
+  const col = new THREE.Color().setHSL(s.bulb ? 0.11 : 0.06 + s.hue * 0.07, s.bulb ? 0.9 : 0.55 + s.hue * 0.3, s.bulb ? 0.75 : 0.62);
+  const m = new THREE.SpriteMaterial({ map: s.bulb ? softT : bokehT, color: col, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const sp = new THREE.Sprite(m); sp.position.copy(s.pos); sp.scale.setScalar(s.size); sp.userData = s; scene.add(sp); return sp;
+});
+const flames = world.flames.map(f => {
+  const m = new THREE.SpriteMaterial({ map: softT, color: 0xffb04a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sp = new THREE.Sprite(m); sp.position.copy(f.pos); sp.userData = f; scene.add(sp);
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: softT, color: 0xfff1c8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  core.position.copy(f.pos); core.scale.set(0.018, 0.04, 1); scene.add(core); return sp;
+});
+// gold dust drifting in front of the mirror
+const DUST = 90, dustG = new THREE.BufferGeometry(), dp = new Float32Array(DUST * 3), dseed = [];
+for (let i = 0; i < DUST; i++) { dseed.push([Math.random() * 1.6 - 0.8, Math.random() * 2.2 + 0.1, Math.random() * 1.4 - 0.3, Math.random() * 10]); }
+dustG.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ map: softT, color: 0xffd98a, size: 0.022, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(dust);
+
+/* ---------- drawing the mirror's screen ---------- */
+const W = 600, H = 1500;
+const SCRIPT = '"Great Vibes", "Snell Roundhand", cursive', SERIF = '"Cormorant", Georgia, serif';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const fade = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const goldGrad = (g, y0, y1) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#f8e7b5'); gr.addColorStop(0.45, '#e0b96a'); gr.addColorStop(0.55, '#c9984a'); gr.addColorStop(1, '#f2d99a'); return gr; };
+const fitFont = (g, txt, size, fam, maxW) => { let s = size; g.font = `${s}px ${fam}`; while (g.measureText(txt).width > maxW && s > 30) { s -= 4; g.font = `${s}px ${fam}`; } return s; };
+const star = (g, x, y, r, a) => { g.save(); g.globalAlpha = a; g.fillStyle = '#fff4d0'; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); g.restore(); };
+const centerText = (g, txt, y, font, color, alpha) => { g.save(); g.globalAlpha = alpha; g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(txt, W / 2, y); g.restore(); };
+const border = (g, a) => { g.save(); g.globalAlpha = a; g.strokeStyle = '#d7b067'; g.lineWidth = 2.5; g.strokeRect(34, 34, W - 68, H - 68); g.lineWidth = 1; g.strokeRect(46, 46, W - 92, H - 92); g.restore(); };
+const sparkS = Array.from({ length: 26 }, () => [Math.random() * W, Math.random() * H, Math.random() * 10, 6 + Math.random() * 10]);
+const sparkles = (g, t, a) => sparkS.forEach(([x, y, p, r]) => { const k = Math.max(0, Math.sin(t * 1.7 + p)); star(g, x, y, r * k, a * k * 0.8); });
+const qr = (g, x, y, s, seedN) => {
+  let sd = seedN; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const n = 25, c = s / n;
+  g.fillStyle = '#fbf3e4'; g.fillRect(x - c, y - c, s + c * 2, s + c * 2); g.fillStyle = '#120c0b';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const f = (i < 8 && j < 8) || (i > 16 && j < 8) || (i < 8 && j > 16); if (!f && rr() > 0.52) g.fillRect(x + i * c, y + j * c, c + 0.5, c + 0.5); }
+  [[0, 0], [18, 0], [0, 18]].forEach(([i, j]) => { g.fillRect(x + i * c, y + j * c, 7 * c, 7 * c); g.fillStyle = '#fbf3e4'; g.fillRect(x + (i + 1) * c, y + (j + 1) * c, 5 * c, 5 * c); g.fillStyle = '#120c0b'; g.fillRect(x + (i + 2) * c, y + (j + 2) * c, 3 * c, 3 * c); });
+};
+const wrap = (g, txt, maxW) => { const w = txt.split(' '), lines = []; let l = ''; w.forEach(x => { const t = l ? l + ' ' + x : x; if (g.measureText(t).width > maxW && l) { lines.push(l); l = x; } else l = t; }); if (l) lines.push(l); return lines; };
+
+function drawWelcome(g, t) {
+  border(g, fade(t, 0, 1.2) * 0.9);
+  centerText(g, 'Welcome to the wedding of', 455, `italic 500 38px ${SERIF}`, '#efe3cf', fade(t, 0.3, 1.4));
+  // names onto their own layer, then shimmer, then reveal left to right
+  nx.clearRect(0, 0, W, H); nx.textAlign = 'center'; nx.textBaseline = 'alphabetic';
+  const a = S.na || ' ', b = S.nb || ' ';
+  const fs = Math.min(fitFont(nx, a, 158, SCRIPT, W - 110), fitFont(nx, b, 158, SCRIPT, W - 110));
+  nx.font = `${fs}px ${SCRIPT}`; nx.fillStyle = goldGrad(nx, 560, 1000);
+  nx.shadowColor = 'rgba(255,214,140,.55)'; nx.shadowBlur = 18;
+  nx.fillText(a, W / 2, 660); nx.font = `96px ${SCRIPT}`; nx.fillText('&', W / 2, 800); nx.font = `${fs}px ${SCRIPT}`; nx.fillText(b, W / 2, 950);
+  nx.shadowBlur = 0;
+  const sh = ((t * 0.42) % 1.6) - 0.3; // shimmer band
+  nx.globalCompositeOperation = 'source-atop';
+  const bg = nx.createLinearGradient(W * (sh - 0.25), 520, W * (sh + 0.25), 1000);
+  bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(0.5, 'rgba(255,250,230,.85)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+  nx.fillStyle = bg; nx.fillRect(0, 500, W, 520); nx.globalCompositeOperation = 'source-over';
+  const rv = ease(fade(t, 0.9, 3.4));
+  g.save(); g.beginPath(); g.rect(0, 0, W * rv, H); g.clip(); g.drawImage(NC, 0, 0); g.restore();
+  if (rv > 0 && rv < 1) for (let i = 0; i < 5; i++) star(g, W * rv + (Math.random() - 0.5) * 20, 560 + Math.random() * 420, 8 + Math.random() * 14, 0.9);
+  // divider and date
+  const da = fade(t, 3.2, 4.3);
+  g.save(); g.globalAlpha = da; g.strokeStyle = '#d7b067'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(170, 1050); g.lineTo(272, 1050); g.moveTo(328, 1050); g.lineTo(430, 1050); g.stroke();
+  g.fillStyle = '#e8c27a'; g.beginPath(); g.moveTo(300, 1040); g.lineTo(310, 1050); g.lineTo(300, 1060); g.lineTo(290, 1050); g.fill(); g.restore();
+  centerText(g, S.nd || '', 1125, `500 42px ${SERIF}`, '#f1e4cc', da);
+  sparkles(g, t, fade(t, 2.5, 4));
+}
+const GUESTS = [['Olivia Bennett', '7'], ['Marcus Reyes', '3'], ['Grace Okafor', '12'], ['Daniel Kim', '5']];
+function drawSeat(g, t) {
+  border(g, 0.5 * fade(t, 0, 0.6));
+  centerText(g, 'Find your seat', 250, `118px ${SCRIPT}`, goldGrad(g, 170, 270), fade(t, 0, 0.8));
+  centerText(g, 'Scan the code and type your name.', 335, `italic 500 33px ${SERIF}`, '#e9dcc6', fade(t, 0.3, 1));
+  centerText(g, 'Your table appears right here.', 375, `italic 500 33px ${SERIF}`, '#e9dcc6', fade(t, 0.3, 1));
+  const k = Math.floor(t / 6) % GUESTS.length, lt = t % 6;
+  g.save(); g.globalAlpha = fade(t, 0.2, 0.9) * (1 - 0.65 * fade(lt, 1.6, 2.1)); qr(g, 175, 450, 250, 9301); g.restore();
+  const ra = fade(lt, 2.0, 2.8) * (1 - fade(lt, 5.4, 5.9)); const lift = (1 - ease(fade(lt, 2, 2.9))) * 40;
+  if (ra > 0) {
+    g.save(); g.globalAlpha = ra * 0.85; g.fillStyle = 'rgba(20,12,10,.82)'; g.strokeStyle = '#d7b067'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(70, 780 + lift, W - 140, 440, 26) : g.rect(70, 780 + lift, W - 140, 440); g.fill(); g.stroke(); g.restore();
+    centerText(g, GUESTS[k][0], 880 + lift, `600 52px ${SERIF}`, '#f8eedc', ra);
+    centerText(g, 'you are seated at', 945 + lift, `italic 500 34px ${SERIF}`, '#d9c9ad', ra);
+    centerText(g, 'Table ' + GUESTS[k][1], 1100 + lift, `150px ${SCRIPT}`, goldGrad(g, 990, 1110), ra);
+    if (lt < 3.6) for (let i = 0; i < 4; i++) star(g, 110 + Math.random() * 380, 1000 + lift + Math.random() * 150, 6 + Math.random() * 12, ra);
+  }
+}
+const PHOTOS = [['#f7b267', '#f4845f', '#7a3e48'], ['#a8c5da', '#f2d0a9', '#3d4f63'], ['#f6c1c7', '#f9e0d0', '#6a3c4b'], ['#ffd29d', '#d68c45', '#3e2a2a'], ['#c3d9b6', '#f1e3c7', '#44553a'], ['#e3b5d6', '#f8d9a0', '#4e3550']];
+const POS = [[150, 470, -6], [445, 430, 5], [140, 820, 4], [455, 790, -4], [160, 1160, -3], [440, 1140, 6]];
+function drawPhoto(g, i, x, y, rot, a, drop) {
+  const [c1, c2, c3] = PHOTOS[i % PHOTOS.length];
+  g.save(); g.globalAlpha = a; g.translate(x, y - drop); g.rotate(rot * Math.PI / 180);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 16; g.fillStyle = '#faf5ec'; g.fillRect(-115, -130, 230, 270); g.shadowBlur = 0;
+  const sky = g.createLinearGradient(0, -115, 0, 85); sky.addColorStop(0, c1); sky.addColorStop(1, c2); g.fillStyle = sky; g.fillRect(-103, -118, 206, 206);
+  g.fillStyle = 'rgba(255,248,225,.9)'; g.beginPath(); g.arc(40 - i * 9, -40, 26, 0, 7); g.fill();
+  g.fillStyle = c3; g.beginPath(); g.moveTo(-103, 88); g.quadraticCurveTo(-30, 10, 103, 60); g.lineTo(103, 88); g.fill();
+  g.beginPath(); g.arc(-22, 14, 15, 0, 7); g.arc(14, 10, 16, 0, 7); g.fill(); g.fillRect(-42, 26, 76, 62);
+  g.font = `34px ${SCRIPT}`; g.fillStyle = '#7a5a3a'; g.textAlign = 'center'; g.fillText(['so happy!', 'cheers', 'love you two', 'dance floor', 'best night', 'forever'][i % 6], 0, 125);
+  g.restore();
+}
+function drawWall(g, t) {
+  border(g, 0.5 * fade(t, 0, 0.6));
+  centerText(g, 'Share the love', 210, `112px ${SCRIPT}`, goldGrad(g, 130, 220), fade(t, 0, 0.8));
+  POS.forEach(([x, y, r], i) => { const p = fade(t, 0.5 + i * 0.75, 1.2 + i * 0.75); if (p > 0) drawPhoto(g, i, x, y, r, p, (1 - ease(p)) * 60); });
+  g.save(); g.globalAlpha = fade(t, 0.4, 1); qr(g, 255, 1340, 90, 4242); g.restore();
+  centerText(g, 'Scan to add your photo', 1310, `italic 500 30px ${SERIF}`, '#e9dcc6', fade(t, 0.4, 1));
+}
+const NOTES = [['Wishing you a lifetime of slow dances and late-night tacos.', 'Aunt Rosa'], ['You two make love look easy. So happy for you!', 'Priya and Sam'], ['Best wedding ever. The mirror said hi to me!', 'Leo, age 7'], ['Cheers to the adventure ahead. We love you both.', 'The Hendersons'], ['From college roommates to this. Crying already.', 'Jess'], ['May your home always be full of music and friends.', 'Uncle Victor'], ['Here is to many more dance floors together.', 'Marisol']];
+function drawGuest(g, t) {
+  border(g, 0.5 * fade(t, 0, 0.6));
+  centerText(g, 'Guestbook', 215, `120px ${SCRIPT}`, goldGrad(g, 130, 225), fade(t, 0, 0.8));
+  centerText(g, 'Leave a note from your phone', 285, `italic 500 32px ${SERIF}`, '#e9dcc6', fade(t, 0.2, 0.9));
+  g.save(); g.beginPath(); g.rect(40, 330, W - 80, 1100); g.clip();
+  g.font = `italic 500 36px ${SERIF}`;
+  let y = 1300 - t * 62;
+  NOTES.forEach(([msg, who], i) => {
+    const lines = wrap(g, '\u201C' + msg + '\u201D', W - 190); const h = 60 + lines.length * 44 + 50;
+    const mid = y + h / 2; const vis = clamp(Math.min((mid - 330) / 160, (1430 - mid) / 160), 0, 1);
+    if (vis > 0) {
+      g.globalAlpha = vis; g.strokeStyle = 'rgba(215,176,103,.55)'; g.lineWidth = 1.5; g.fillStyle = 'rgba(30,20,17,.55)';
+      g.beginPath(); g.roundRect ? g.roundRect(70, y, W - 140, h, 18) : g.rect(70, y, W - 140, h); g.fill(); g.stroke();
+      g.fillStyle = '#f5ead8'; g.textAlign = 'center'; g.font = `italic 500 36px ${SERIF}`;
+      lines.forEach((l, j) => g.fillText(l, W / 2, y + 62 + j * 44));
+      g.font = `40px ${SCRIPT}`; g.fillStyle = '#e2bd73'; g.fillText(who, W / 2, y + 62 + lines.length * 44 + 22);
+    }
+    y += h + 26;
+  });
+  g.restore();
+}
+const DRAW = { welcome: drawWelcome, seat: drawSeat, wall: drawWall, guest: drawGuest };
+const SCHED = [['welcome', 9.5], ['seat', 6.2], ['wall', 6.5], ['guest', 7]];
+const PRE = 1.2, LOOP = SCHED.reduce((s, x) => s + x[1], 0);
+function screenAt(T) {
+  if (T < PRE) return ['blank', 0, 1];
+  const u = T - PRE;
+  if (S.screen !== 'auto') return [S.screen, u, Infinity];
+  let r = u % LOOP; for (const [n, d] of SCHED) { if (r < d) return [n, r, d]; r -= d; }
+  return ['welcome', 0, 9];
+}
+function drawScreen(T) {
+  const [name, t, dur] = screenAt(T);
+  sx.globalAlpha = 1; sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H);
+  if (name === 'blank' || (name === 'welcome' && t < 1.4)) { // plain mirror: silver sheen with a sweeping highlight
+    const a = name === 'blank' ? 1 : 1 - fade(t, 0, 1.4);
+    sx.save(); sx.globalAlpha = a;
+    const gg = sx.createLinearGradient(0, 0, W, H); gg.addColorStop(0, '#3a3a40'); gg.addColorStop(0.5, '#17171b'); gg.addColorStop(1, '#2b2b31'); sx.fillStyle = gg; sx.fillRect(0, 0, W, H);
+    const k = ((T * 0.35) % 1.4) - 0.2; const sw = sx.createLinearGradient(W * (k - 0.3), H * (k - 0.3), W * (k + 0.1), H * (k + 0.1));
+    sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, 'rgba(235,235,245,.22)'); sw.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = sw; sx.fillRect(0, 0, W, H);
+    sx.restore();
+  }
+  if (name !== 'blank') {
+    sx.save(); sx.globalAlpha = 1; DRAW[name](sx, t); sx.restore();
+    const fo = Math.min(name === 'welcome' && T < LOOP ? 1 : fade(t, 0, 0.45), dur === Infinity ? 1 : 1 - fade(t, dur - 0.45, dur));
+    if (fo < 1) { sx.globalAlpha = 1 - fo; sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H); sx.globalAlpha = 1; }
+    if (name !== 'welcome') centerText(sx, 'Mirror Mirror', 1462, `italic 500 24px ${SERIF}`, '#bfa77c', 0.55);
+  }
+  tex.needsUpdate = true;
+}
+
+/* ---------- camera moves ---------- */
+const tgt = new THREE.Vector3(), pos = new THREE.Vector3();
+const lerp = (a, b, x) => a + (b - a) * x;
+function camAt(T) {
+  let ang, dist, h, ty;
+  if (S.cam === 'cine') {
+    const p = ease(fade(T, 0.4, 8.5));
+    if (T < 8.5) { ang = lerp(0.0, 0.36, p); dist = lerp(2.15, 3.55, p); h = lerp(1.12, 1.42, p); ty = lerp(1.08, 1.02, p); }
+    else { const u = T - 8.5; ang = 0.36 * Math.cos(u * 0.16); dist = 3.55 + 0.35 * Math.sin(u * 0.11); h = 1.42 + 0.12 * Math.sin(u * 0.09); ty = 1.02; }
+  } else if (S.cam === 'orbit') { ang = 0.85 * Math.sin(T * 0.11); dist = 3.4; h = 1.45; ty = 1.0; }
+  else { ang = 0.28; dist = 3.3; h = 1.4; ty = 1.02; }
+  const wide = camera.aspect > 1; if (wide) dist *= 0.82;
+  tgt.set(0.12 * Math.sin(ang), ty, 0); pos.set(Math.sin(ang) * dist, h, Math.cos(ang) * dist + 0.03);
+  camera.position.copy(pos); camera.lookAt(tgt);
+}
+
+/* ---------- layout ---------- */
+function resize() {
+  const w = frame.clientWidth, h = frame.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect > 1 ? 30 : 38; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(frame);
+
+/* ---------- controls ---------- */
+let T0 = performance.now();
+const replay = () => { T0 = performance.now(); };
+function syncUI() {
+  document.querySelectorAll('.row[data-k]').forEach(r => r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[r.dataset.k] === b.dataset.v))));
+  document.body.classList.toggle('v916', S.frame === '916');
+  controls.enabled = S.cam === 'free';
+  const cap = $('cap'); cap.style.display = S.capOn && (S.capT || S.capS) ? '' : 'none';
+  cap.textContent = S.capT || ''; const sm = document.createElement('small'); sm.textContent = S.capS || ''; cap.appendChild(sm);
+  ['na', 'nb', 'nd', 'capT', 'capS'].forEach(k => { if (document.activeElement !== $(k)) $(k).value = S[k]; });
+  $('capOn').checked = !!S.capOn;
+  requestAnimationFrame(resize);
+}
+document.querySelectorAll('.row[data-k]').forEach(r => r.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; S[r.dataset.k] = b.dataset.v;
+  if (r.dataset.k === 'cam' && b.dataset.v === 'free') { controls.target.set(0, 1.02, 0); }
+  if (r.dataset.k !== 'frame' && r.dataset.k !== 'cam') replay();
+  if (r.dataset.k === 'cam' && b.dataset.v !== 'free') replay();
+  save(); syncUI();
+}));
+['na', 'nb', 'nd', 'capT', 'capS'].forEach(k => $(k).addEventListener('input', () => { S[k] = $(k).value; save(); syncUI(); }));
+$('na').addEventListener('change', replay); $('nb').addEventListener('change', replay);
+$('capOn').addEventListener('change', () => { S.capOn = $('capOn').checked; save(); syncUI(); });
+$('replay').addEventListener('click', replay);
+$('fs').addEventListener('click', () => { const el = document.documentElement; try { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+$('toggle').addEventListener('click', () => document.body.classList.toggle('open'));
+let counting = null;
+$('rec').addEventListener('click', () => {
+  document.body.classList.remove('open'); document.body.classList.add('clean'); const box = $('count'); box.style.display = 'grid'; let n = 3; $('countN').textContent = n;
+  clearInterval(counting); counting = setInterval(() => { n--; if (n <= 0) { clearInterval(counting); counting = null; box.style.display = 'none'; replay(); } else $('countN').textContent = n; }, 1000);
+});
+const exitClean = () => { if (!document.body.classList.contains('clean') || counting) return; document.body.classList.remove('clean'); };
+$('stage').addEventListener('click', exitClean);
+addEventListener('keydown', e => { if (e.key === 'Escape') exitClean(); if (e.key === 'r' && e.target.tagName !== 'INPUT') replay(); });
+
+/* ---------- loop ---------- */
+let frameN = 0, started = false;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const T = window.__fixT != null ? window.__fixT : (now - T0) / 1000, tt = window.__fixT != null ? window.__fixT : now / 1000;
+  drawScreen(T);
+  if (S.cam === 'free') controls.update(); else camAt(T);
+  flames.forEach((f, i) => { const d = f.userData; const k = 1 + 0.18 * Math.sin(tt * 11 + d.phase) + 0.1 * Math.sin(tt * 23 + d.phase * 2); f.scale.set(0.05 * k, 0.11 * k, 1); f.material.opacity = 0.75 + 0.2 * Math.sin(tt * 9 + d.phase); });
+  candleLights.forEach((l, i) => { l.intensity = 0.85 + 0.15 * Math.sin(tt * 10 + i) + 0.08 * Math.sin(tt * 27 + i * 3); });
+  sprites.forEach(s => { const d = s.userData; s.material.opacity = (d.bulb ? 0.8 : 0.38) + (d.bulb ? 0.15 : 0.22) * Math.sin(tt * (d.bulb ? 2 : 0.6) + d.phase); });
+  for (let i = 0; i < DUST; i++) { const [x, y, z, p] = dseed[i]; dp[i * 3] = x + 0.08 * Math.sin(tt * 0.3 + p); dp[i * 3 + 1] = 0.1 + ((y + tt * 0.05 + p) % 2.3); dp[i * 3 + 2] = z + 0.06 * Math.cos(tt * 0.25 + p); }
+  dustG.attributes.position.needsUpdate = true; dust.material.opacity = 0.55 + 0.25 * Math.sin(tt * 0.7);
+  if (frameN++ % 3 === 0) { world.screen.visible = false; world.screen.getWorldPosition(cubeCam.position); cubeCam.position.z += 0.03; cubeCam.update(renderer, scene); world.screen.visible = true; }
+  renderer.render(scene, camera);
+  if (!started) { started = true; $('load').remove(); }
+}
+syncUI(); resize();
+const fontsReady = Promise.all([document.fonts.load(`80px "Great Vibes"`), document.fonts.load(`40px "Cormorant"`), document.fonts.load(`italic 40px "Cormorant"`)]).catch(() => {});
+Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(() => { replay(); requestAnimationFrame(tick); });
+}
+</script>
+</body>
+</html>
